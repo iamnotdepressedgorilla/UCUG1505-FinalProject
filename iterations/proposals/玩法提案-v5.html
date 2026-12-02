@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 玩法提案（第五份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--warm:#d9772c;--line:#e6ddcc;
+  --low:#2b7a69;--mid:#c27820;--high:#b0443a;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.4em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4}
+h3{font-size:1.02em;margin:1.3em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h2{margin:0 0 .7em;padding:0;background:none;color:var(--ink);display:block;font-size:1.08em}
+.meta{display:flex;flex-wrap:wrap;gap:.4em;margin:.15em 0 .7em}
+.pill{display:inline-flex;align-items:center;font-size:.78em;font-weight:700;
+  padding:.15em .55em;border-radius:999px;background:#efe8d8;color:#4a4336}
+.pill.low{background:#e1f3ec;color:var(--low)}
+.pill.mid{background:#fbe9d2;color:var(--mid)}
+.pill.high{background:#f8e2df;color:var(--high)}
+.pill.rec{background:#e1f3ec;color:var(--low)}
+.row{margin:.55em 0;padding:.55em 0 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row b.label{display:block;font-size:.82em;color:var(--accent);margin-bottom:.15em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em;margin:1em 0}
+.priority{counter-reset:step;padding-left:0}
+.priority li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:.85em 1em .85em 3.2em;margin:.7em 0;position:relative}
+.priority li::before{counter-increment:step;content:counter(step);position:absolute;left:.7em;top:.85em;
+  width:1.8em;height:1.8em;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:grid;place-items:center;font-size:.9em}
+.pending{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em}
+.pending li{margin:.45em 0}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+  .card h2{padding:0}
+  .card,.priority li{padding:.85em .8em}
+  .priority li{padding-left:3em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 先看的草案</div>
+  <h1>小球世界 · 玩法提案（第五份）</h1>
+</header>
+
+<div class="lead">
+  <p>写于 2026-12-03 01:09（新加坡时间），在大约第 8 轮试玩之后、听你说「可爱但普通」之后写下。仓库里还没按这份去改游戏，也没有为此开 PR。</p>
+  <p>你这次的感觉是：游戏可爱，但玩法偏普通；建筑种类少；小球太容易开心；一局结束时没有完成感；食物、石材、矿脊收集来到底有什么用，供能巨碑究竟是干什么的，到现在都不清楚；投放物件也很容易被忽略。这份就对着这些来写，仍然不要又长又多的成就系统，仍然要在大约一两分钟里看得见变化，主题也还是：人类对虚拟世界的影响，未必会按他想要的那样落地。表现方式不用 emoji。</p>
+</div>
+
+<div class="facts">
+  <p>先说一下游戏里其实已经有、但几乎看不出来的规则，方便后面的想法踩在现成的东西上，而不是另起一套：</p>
+  <ul>
+    <li>食物本来就是给居民吃饭、在团团屋做饭用的；木料用来盖房、翻修、去工坊制样换知识；石材用来盖房，也用来给巨碑底部换滤料。</li>
+    <li>供能巨碑开着能取暖，但会往外排灰。滤料能拦住一部分灰。一局结束时，其实已经有四种收尾：人都走了、灰太重、冻得太久、或平安走到「冬末的生活」。只是玩家几乎感觉不到这些门槛。</li>
+    <li>投放物件按「形状 + 放的格子 + 颜色」长出不同东西，第一次发现一种组合会加知识，图鉴会记下来。一共大约十种组合。</li>
+    <li>「我的足迹画」已经会把人操控时走过的路画下来，一局结束时也会弹出。你觉得现在的画太乱、没有意思，所以完成感不能只靠它现在这个样子。</li>
+  </ul>
+  <p>下面 7 条想法。每条写了：玩家做什么、大约一分钟内看见什么、随机在哪里、做起来难不难。最后有建议先做的 3 条，以及还记着、眼下先不做的事项。</p>
+</div>
+
+<div class="card">
+  <h2>1. 这一局要过的坎</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 中</span></div>
+  <p>把食物、石材和巨碑的用途，收成一个这一局里能做完、也看得懂的小目标。不是新的成就墙，就是「这个冬天我们要撑住」这一件事。</p>
+  <div class="row"><b class="label">玩家做什么</b>一开局（或每个时节开始时），画面上出现一个很短的村子目标，例如：「让大家都吃上饭，并给巨碑换好滤料，暖而不脏，走到冬末。」旁边只亮三件看得到的事：公仓里还有没有食物、巨碑脚下的滤料够不够、村里是偏暖还是偏冷。你该做的，还是去采、去送、去投放，只是终于知道这些东西是往哪用的。食物送去吃饭或灶边，石材送去碑脚，木料拿去修房子或制样。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>你把一份食物送进公仓或喂给某只球，目标里「吃饭」那一项马上动一下：有球走去吃饭，或灶上冒出热气。你把石材送到碑脚，能看见滤料被装上、碑周围的灰淡一点、取暖的球更愿意靠近。不必等十天结束才知道自己做没做对。若这个时节的小目标达成，给一个很短的收束（一句日志、碑或村子亮一下），然后进入下一个时节的小目标，而不是弹出长长的成就。</div>
+  <div class="row"><b class="label">随机在哪里</b>你以为送石材是为了让村子更暖，巨碑却可能因此开得更久，灰又多了一点——暖是暖了，地却脏了。你囤了食物，路过的球也许先吃掉了你本想留给病号的那一份。目标能完成，但完成的样子不一定是你计划的那样。</div>
+  <p>吃饭、换滤料、取暖、四种收尾，规则都已经在现有模拟里。要做的是把它们变成看得见的「这一局要过的坎」，而不是再写一套新模拟。</p>
+</div>
+
+<div class="card">
+  <h2>2. 物资用掉的时候，要看得见</h2>
+  <div class="meta"><span class="pill low">难度 低到中</span></div>
+  <p>现在最大的问题往往不是「没有用途」，而是用途发生在数字里：食物少了 1，石材少了 1，人却没看见它被用掉。这一条专门补上「用掉」的那几秒。</p>
+  <div class="row"><b class="label">玩家做什么</b>还是捡起、运送、放下、或送到公仓 / 碑脚 / 灶边。不需要新的操作键。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>食物放到公仓或灶上，很快有球端碗来吃，碗和热气要看得见，吃完那只球的颜色暖一点。石材送到碑脚，要看见它被嵌进底座，滤床亮一下，周围的烟淡一圈。木料送到工坊或用于翻修，要看见工作台上多出半成品，或旧屋被重新撑住。公仓的数字可以留着，但不再是唯一的反馈。</div>
+  <div class="row"><b class="label">随机在哪里</b>来吃饭的不一定是你以为的那只；石材有时会先被居民拿去修别处，碑脚还要再等一会儿；木料敲着敲着，也许只做出一件奇怪的小物件，知识照样会涨一点，却不是你想象的「正经制样」。</div>
+  <p>团团屋做饭、碑底换滤料、工坊制样都已经有了，缺的是把「用掉」演清楚。你已经提过：树该弹出果实或木料，浇水该看见水淋上去，工作台该敲出东西再递到手上。这一条和那些反馈是同一家人，可以一起做。</p>
+</div>
+
+<div class="card">
+  <h2>3. 再多几种会做事的建筑</h2>
+  <div class="meta"><span class="pill high">难度 中到高</span></div>
+  <p>现在常打交道的，大概就是团团屋、木工坊、菜圃、果树、矿脊、苔兽和巨碑。种类少，村子看起来也容易千篇一律。先不要一次加很多，只加两三种「走进去就能在一分钟里看出它在干什么」的建筑。</p>
+  <div class="row"><b class="label">玩家做什么</b>用投放或居民自建，在村里多出一种新建筑，走进去互动。建议先考虑这三种，做其中两三种即可：滤料棚或碑脚小屋（石材先在这里被敲成滤料，再装进碑底）；公共灶房或晾晒棚（食物在这里做成一锅，好几只球会围过来吃）；小集市或交换亭（球会把多出来的东西放到这里，偶尔引出旅人——茴香、阿栗、山岚其实已经写在规则里，只是几乎没人知道他们会来）。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>新建筑落下来，马上有球走过来用。滤料棚里敲石、灶房里冒热气、集市上摆出两三件小东西。你走进去按互动，也能在一分钟内看到一份滤料、一锅食物、或一次交换发生。</div>
+  <div class="row"><b class="label">随机在哪里</b>你本想搭灶房给大家吃饭，居民却可能把它搭在灰比较重的地方，饭做好了，吃的人却被呛到。你搭了集市，来的不一定是旅人，也可能是两只球为同一件东西轻轻争执。新建筑是你促成的，怎么被用，不完全由你说了算。</div>
+  <p>新行为可以踩在现有的做饭、换滤料、旅人条件上；若要新的模型，会更高一些。建议先用现有房子或工坊改用途，确认好玩了再做新模型。</p>
+</div>
+
+<div class="card">
+  <h2>4. 心情不容易满，需求会打架</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 中</span></div>
+  <p>你说他们现在太容易开心。现在心情的底线偏高，吃饭、拜访、抚摸、踩到小花，都很容易往上加，又会慢慢回到一个偏开心的状态。这一条让心情变得更难「拉满」，也更有意思：每只球有正在缺的东西，两件需求有时会对不上。</p>
+  <div class="row"><b class="label">玩家做什么</b>靠近一只球，能看见它此刻真正缺什么，用很短的词表示，例如「饿了」「冷了」「想休息」「想有人陪」，不要用图标堆在脸上。你选择去喂、带它去碑旁、送它回家，或只是陪一会儿。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>你帮它对上了眼前的需求，心情才明显好转，而且能看见那条需求收掉。若没对上（它冷，你却只是摸摸它），它也许会轻轻躲开，心情几乎不动，或只动一点点。同一时间，村里很难所有人都是绿的；总有一两只是偏红、偏急的。心情好用绿色、不好用红色，和你说的「告急」一致。</div>
+  <div class="row"><b class="label">随机在哪里</b>需求会打架。送到碑旁取暖，它暖和了，却可能被灰呛到，心情先升后降。两只球同时想要同一份食物或同一朵花，你给了其中一只，另一只会闷一会儿，甚至心情不好时去拆一座旧建筑（这其实已经有一点点：心情很低时，它们会拿旧房子出气）。你做了好事，结果却引出另一件麻烦。</div>
+  <p>需求（饿、冷、累、生病）本来就在模拟里，缺的是让它们被看见，并让「摸一下就全体开心」不再那么容易。要注意分寸：难一点，但不要变成一直在救火。</p>
+</div>
+
+<div class="card">
+  <h2>5. 图鉴像收藏册，带动投放</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 低到中</span></div>
+  <p>投放物件现在很容易被忽略。图鉴其实已经会记录新组合，第一次发现也会加知识，但看起来不像一份「还没集齐」的收藏，投放按钮上又提前写了「可能长出什么」，把惊喜泄漏了。</p>
+  <div class="row"><b class="label">玩家做什么</b>把图鉴放在更靠前、更好找的位置，做成一张收藏页。还没发现的格子先盖住，只留一个空位；你真正投放、长出那种东西之后，再揭开这一格。圆物、成条、方块、巨碑物块的按钮上，不要再写「可能长出什么」。鼓励去不同地点、用不同颜色试，而不是靠文字剧透。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>你放下一件物件，东西在眼前长出来；若是新组合，图鉴里对应的那一格在大约几秒到半分钟里揭开，短短亮一下，日志写「图鉴新发现」。不必弹大窗口。若某一类（比如三种圆物）集齐，村子里给一个很小的收束：附近的球走过来看，或这件东西留下一个以后还能认出来的细小差别。</div>
+  <div class="row"><b class="label">随机在哪里</b>你本想放一座房子，按格子和颜色，却可能长出一棵树或一条矿脊。收藏仍然会前进，但前进的不是你点名要的那一格。这正是「有意投放，世界按自己的脾气长」——和主题是合的，也正好让人愿意再试一次。</div>
+  <p>发现记录、知识奖励、图鉴界面都已经有了（大约十种组合）。主要是改成「先盖住、发现再揭开」，把图鉴提前，并拿掉按钮上的剧透。</p>
+</div>
+
+<div class="card">
+  <h2>6. 一局结束时的足迹画和图鉴册页</h2>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <p>你觉得现在缺完成感，又不想要又长又多的成就系统。一局结束时，用两样已经有的东西做一份短短的「这一趟留下了什么」：足迹画，加上这一局新揭开的图鉴。</p>
+  <div class="row"><b class="label">玩家做什么</b>玩的时候不必专门为了收尾去点菜单。人操控世界球走过的路、做过的表情和放下的花，本来就会记进足迹；投放发现的新组合本来就会进图鉴。一局（或一个时节）结束时，这两样一起出现，做成一页可以保存的册页。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>结束前一两分钟，或一结束，先看到足迹画，再看到本局揭开了几格图鉴（例如「本局新发现 2 种，还剩 4 格未揭开」）。画本身要比现在更有章法，不要像乱七八糟的线：可以按走过的疏密、停过的地方、心情的冷暖，生成更清楚的纹样或色块，仍然是生成艺术，但能让人看出来「这是我走出来的」。整页可以保存成图片。中途也可以随时打开看，但真正的完成感放在收尾那一下。</div>
+  <div class="row"><b class="label">随机在哪里</b>画是生成的，同一条路在不同局里也会因为种子不同而长成不同的样子。世界记住的重点，不一定是你以为最重要的那段路：你本来想画出一条去碑脚的直线，画上却可能更强调你绕去看花的那一圈。图鉴也一样：本局新揭开的，未必是你计划要集的那一格。</div>
+  <p>足迹画和图鉴收尾其实都已经有了。要做的是让画更有生成的章法，并把图鉴的本局收获并进同一页收尾，而不是另做成就系统。</p>
+</div>
+
+<div class="card">
+  <h2>7. 你帮的忙，世界另有安排</h2>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <p>这一条不是单独的大系统，而是专门把主题做显眼：你做了一件有明确用途的事，世界在一两分钟里把它用到了另一处。</p>
+  <div class="row"><b class="label">玩家做什么</b>仍然是送食物、送石材、投放、帮忙翻修这些正经事。不新增「制造意外」按钮。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>你把食物送给饿着的灯芯，灯芯却分了一半给刚好路过的豆豆；你把石材送到碑脚，居民却先拿去垫了一处要塌的墙，巨碑还在冒灰，但那堵墙撑住了；你投放想补一座团团屋，地上却先长出菜圃，一只球立刻跑去浇水。每件事都要有一句很短的日志，让人看懂「我的东西去了哪」，而不是觉得系统吞了物资。</div>
+  <div class="row"><b class="label">随机在哪里</b>这就是这一条的主体。不是每次都跑偏，大约两三回里有一回即可。大多数时候，用途按你想的走；偶尔走偏，而且走偏的结果仍然是这个世界里说得通的事，不是惩罚。</div>
+  <p>最好附着在第 1、第 2、第 5 条上一起做，不要单独再做一套随机事件。</p>
+</div>
+
+<h2>建议先做哪几条</h2>
+<p>先做最能回答你这次疑问的，而且能在一两分钟里看见结果、又不会变成成就墙的：</p>
+<ol class="priority">
+  <li><strong>这一局要过的坎（第 1 条）。</strong>先让人知道食物、石材、巨碑是干什么的，并且这一局里有一件能完成的事。第 2 条「用掉时要看得见」建议一起做，否则目标还是会缩回数字里。</li>
+  <li><strong>图鉴像收藏册，带动投放（第 5 条）。</strong>直接回应「投放很容易被忽视」。先盖住、发现再揭开，按钮上不再剧透，图鉴放前面。难度相对低，也马上能感觉到在集齐什么。</li>
+  <li><strong>心情不容易满，需求会打架（第 4 条）。</strong>直接回应「他们太容易开心」。让每只球此刻缺什么被看见，帮忙要对上需求，两件需求有时会打架。</li>
+</ol>
+<div class="note">第 6 条「足迹画和图鉴册页」很适合紧接着做，它专门补「一局结束的完成感」，也正好接上你对足迹画还不够好看的意见。第 3 条多几种建筑可以稍后，先把现有建筑的用途演清楚，再加新的。第 7 条不要单独开工，编进前面几条的结果里即可。</div>
+
+<h2>还记在这里、眼下先不做的</h2>
+<div class="pending">
+  <p>从第三份、第四份带过来，仍然有效：</p>
+  <ul>
+    <li><strong>其他生物 / 养宠物：</strong>保留，暂不做。以后可以是村里多一种会自己活动的小生物，或世界球认养一只会跟着走的小宠物；它会有自己的脾气，不必完全听你的。</li>
+    <li><strong>手上的东西会自己变 / 放下之后看着它变：</strong>还没做。仍然适合作为随后的短循环。</li>
+    <li><strong>小小愿望、今天的几件小事、一连串的小事：</strong>第四份里建议先做的三条，目前还没有做成。若先做本份的「一局要过的坎」和「需求会打架」，小小愿望可以后做，避免同时出现太多目标；「今天的几件小事」也可以并进时节小目标里，不必另开一张成就单。</li>
+    <li><strong>跟我来、村子记住的印象：</strong>仍是可选项，现在不排。第 6 条的册页如果做成了，已经有一点「村子记住的印象」的味道。</li>
+    <li><strong>你之后会给的音效：</strong>还在等音频文件。</li>
+  </ul>
+</div>
+
+<footer>
+  <p>你看完之后，告诉我这 3 条先做的方不方向对，或者想换掉哪一条。确认了再改游戏。仍然只在本地改，在你明确说「提交给队友」之前，不会推到队友的远端仓库，也不会开 PR。</p>
+</footer>
+</main>
+</body>
+</html>
