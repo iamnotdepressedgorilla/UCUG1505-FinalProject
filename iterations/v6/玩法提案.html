@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 玩法提案（第四份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--warm:#d9772c;--line:#e6ddcc;
+  --low:#2b7a69;--mid:#c27820;--high:#b0443a;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.4em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:.45em}
+h3{font-size:1.02em;margin:1.3em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h2{margin:0 0 .7em;padding:0;background:none;color:var(--ink);display:block;font-size:1.08em}
+.meta{display:flex;flex-wrap:wrap;gap:.4em;margin:.15em 0 .7em}
+.pill{display:inline-flex;align-items:center;gap:.3em;font-size:.78em;font-weight:700;
+  padding:.15em .55em;border-radius:999px;background:#efe8d8;color:#4a4336}
+.pill.low{background:#e1f3ec;color:var(--low)}
+.pill.mid{background:#fbe9d2;color:var(--mid)}
+.pill.high{background:#f8e2df;color:var(--high)}
+.pill.rec{background:#e1f3ec;color:var(--low)}
+.row{margin:.55em 0;padding:.55em 0 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row b.label{display:block;font-size:.82em;color:var(--accent);margin-bottom:.15em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.priority{counter-reset:step;padding-left:0}
+.priority li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:.85em 1em .85em 3.2em;margin:.7em 0;position:relative}
+.priority li::before{counter-increment:step;content:counter(step);position:absolute;left:.7em;top:.85em;
+  width:1.8em;height:1.8em;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:grid;place-items:center;font-size:.9em}
+.pending{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em}
+.pending li{margin:.45em 0}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+  .card h2{padding:0}
+  .card,.priority li{padding:.85em .8em}
+  .priority li{padding-left:3em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 先看的草案</div>
+  <h1>小球世界 · 玩法提案（第四份）</h1>
+</header>
+
+<div class="lead">
+  <p>写于大约第 6 轮试玩之后（2026-12-02 22:12，新加坡时间）。仓库里还没按这份去改游戏，也没有为此开 PR。</p>
+  <p>你试完后的感觉是：现在的规则有点太普通，玩起来缺少成就感，也不太确定怎样才算「有意思」。同时你又不想做一套又长又多的成就系统——那种清单一旦铺开，会很长，也容易怪。</p>
+  <p>所以这份不谈成就、不谈升级、不谈攒点数。要想的是：<strong>短期、很快能看见的结果</strong>。你做一件小事，大约 30 秒到 2 分钟里，村子里就该发生一件看得到的变化，让人觉得「我刚做的这件事，真的在这个世界里留下了痕迹」。主题仍然是：人类对虚拟世界的影响，未必会按他想要的那样落地；随机性要留着。另外，这一份里的表现方式不用 emoji，愿望、提示、列表都用短句或小小的实物模型来表示。</p>
+  <p>下面 7 条都是这种短循环。每条写了：玩家做什么、大约一分钟内看见什么、随机在哪里、为什么会有一点成就感、做起来难不难。最后有一个建议先做的 2～3 条，以及第三份提案里还没做、先记在这里的事项。</p>
+</div>
+
+<div class="card">
+  <h2>1. 小小愿望</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 中</span></div>
+  <p>附近一只小球冒出一个很小的愿望。你帮它做成，马上就能看见结果；结果偶尔会偏一点点。</p>
+  <div class="row"><b class="label">玩家做什么</b>走到某只小球旁边，它头顶或身前出现一句很短的话，例如「想要一朵花」「想吃一口」「想被人拍拍」，或者直接出现它想要的那件小东西的模型（一朵花、一小碗食物），不用图标堆在脸上。你在大约一分钟内把这件事做掉：摘一朵花给它、放下食物、靠近拍拍、或者按它的愿望做一个表情。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>愿望消失，这只球的颜色变得更暖一些，也许会轻轻跳一下、把花戴在头上、或跟着你走两三步。世界日志加一句很短的话，例如「灯芯戴上了你送来的花」。不要弹大窗口，也不要加分。</div>
+  <div class="row"><b class="label">随机在哪里</b>大多数时候如你所愿。偶尔会偏：它接过花，却走去戴给旁边的豆豆；它吃了一口，却把剩下的推到另一只球面前；它想被拍拍，结果一兴奋，跑去晃醒了正在睡觉的人。不是惩罚，只是结果不完全等于你的意图。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>愿望很具体，你立刻知道「我可以帮这一下」；做成了，变化也立刻看得到。一两分钟就能完成一轮，不必等一局结束。</div>
+  <p>愿望的出现和消失要克制，同一时间全村最多一两个，不要满屏都是请求。</p>
+</div>
+
+<div class="card">
+  <h2>2. 一连串的小事</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 中</span></div>
+  <p>你只做一件事，附近的小球会一件接一件地有反应，像把一颗石子丢进水里。</p>
+  <div class="row"><b class="label">玩家做什么</b>仍是现在就会做的事：放下食物、做个表情、把花放在地上、跳一下打个招呼、或者在灶边端出一碗热食。不需要新的操作键。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>几秒之内，最近的一只球先转过来；接着第二只走过来看；说不定第三只也加入。你能看见这条「反应」一节节传开：有的凑近，有的把东西捡起来，有的心情颜色跟着变。大约半分钟到一分钟，这条链自然停住。日志写一句就够，例如「豆豆看见食物，白芷也跟了过来」。</div>
+  <div class="row"><b class="label">随机在哪里</b>链会传到哪一只、走多远，每次都不完全一样。有时只传到身边一只；有时会多走一步，最后一只球把食物衔去了意想不到的地方（菜圃、屋门口、碑脚）；有时吵醒了一个正在睡觉的球，它有点不高兴。大多数时候是好看、好玩的，不要做成灾难。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>你只做了一下，整个小角落都「回答」了你。这种「我动了一下，世界自己接下去演」的感觉，比看一个数字涨了一点更像成就。</div>
+  <p>反应和靠近的逻辑其实已经有一些，主要是把它们接成看得见的一串，并控制不要每次都全员出动。你说过，不要让每个球都跟着一起跳，影响要适当——这条必须遵守。</p>
+</div>
+
+<div class="card">
+  <h2>3. 村子会慢慢留下你的印</h2>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <p>不是再多留一串会发光的脚印点，而是让你反复做过的事，在村子里留下一点还能看见、还会留着的变化。</p>
+  <div class="row"><b class="label">玩家做什么</b>很日常的事做两三次就够。比如到一棵果树边照看或浇一下（走近互动即可）；沿着同一条路来回走几趟；把团团屋打扫干净；把一朵花放在屋门口。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>树在这一两分钟里明显变得更茂盛、更高一点点，或多出一两片叶子；你常走的那一段地面，渐渐被踩出一条浅浅的路，并且会留着，不会马上淡掉；刚打扫过的屋子，窗和门口会亮一会儿。这些变化是小的，但回头还能认出来：「这棵树是我照看过的。」</div>
+  <div class="row"><b class="label">随机在哪里</b>树也许会多长出一根有点歪的枝，或开出一朵你没料到颜色的花；路不一定完全贴着你的脚印，有时会轻轻拐向一朵花或一户门口；打扫干净的屋子，可能马上吸引一只球进来休息，顺便把门口的垫子蹭乱一点点。你改变了村子，但最后的样子不完全由你规定。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>成就感来自「村子和刚才不一样了」，而且过一会儿回来还在。这比勾掉一个成就更实在，也不需要长长的列表。</div>
+  <p>要记得克制，不要走两步就整条大街被踩出来，也不要和现在已经在用的圆点脚印抢戏。圆点可以仍然只是短暂的光，真正留下的是那条浅浅的路和那棵更大的树。</p>
+</div>
+
+<div class="card">
+  <h2>4. 今天的几件小事</h2>
+  <div class="meta"><span class="pill rec">建议先做</span><span class="pill mid">难度 中</span></div>
+  <p>用一张很短的「今天可以顺便做的事」来代替成就系统。一次只有 3 件，做完就刷新，不做也可以。</p>
+  <div class="row"><b class="label">玩家做什么</b>画面边上（或经营台一个不抢眼的位置）出现一张很小的卡片，上面只有 3 行短句，例如：「看看灯芯在干什么」「让一棵树更茂盛一点」「把一朵花带到屋里」。都是你一两分钟内就能做完的事，不是「收集全部图鉴」这种长目标。你可以完全不理它，不耽误探索。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>你做成其中一件，那一行轻轻收掉或变淡，村子里同时发生一件看得到的小事：灯芯对你点一下头，树明显茂盛了，花被放在窗边。不弹「成就解锁」，不加徽章，不累计总分。过一个较短的时段（比如一个时节，或大约几分钟）再换 3 件新的。整天最多就这 3 格，不要往下追加第 4、第 5、第 20 条。</div>
+  <div class="row"><b class="label">随机在哪里</b>每次出现的 3 件会不一样。做成之后，结果也可能偏一点：你想把花带给灯芯，最后却是豆豆戴上了；你去看灯芯，它正好拉你去看刚冒出来的芽。列表是邀请，不是考卷。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>有人会想「我现在可以做一件很具体的小事」，做完马上看见变化。但清单永远只有 3 格、而且很快换新，就不会变成又长又多的成就墙。这正是你说不想要的那种系统的反面。</div>
+  <p>生成 3 条短目标和一个小卡片并不难，难在写得短、换得勤、做成时一定要有画面上的变化，而不是只在表上打勾。</p>
+</div>
+
+<div class="card">
+  <h2>5. 放下之后，看着它变</h2>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <p>把第三份里「手上的东西会自己变」收成一个短循环：你捡起来、再放下，然后站在旁边看它在一两分钟里变成别的东西。</p>
+  <div class="row"><b class="label">玩家做什么</b>从苔兽、果树或菜圃拿到食物（或其他材料），找个地方放下（放下这个动作现在已经有了）。你可以走开，也可以站在旁边看。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>大约 30 秒到 1 分钟，地上那件东西外形轻轻改了：食物收成一小把种子，再过一会儿冒出一株很小的芽；或者食物闻起来变了，附近的小球被招过来。变化是连续、看得见的，不是突然换成另一件道具。日志加一句，例如「放下的食物慢慢变成了种子，又冒出了一点芽」。</div>
+  <div class="row"><b class="label">随机在哪里</b>不是每一次都变，也不是每一次都变成同一样。有时变成种子并发芽，有时变味招来居民，有时木料长出一层薄薄的青苔。你本来想留一份口粮，地上却多了一株芽——影响还在，用途已经偏了。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>你不但「放下了」，还亲眼看见它接着往下演。一两分钟里从食物到芽，本身就是一场小小的成果，而且带一点你没法完全规定的生成感。</div>
+  <p>货物、放下、外观这些都已经有了，要加的是计时、两三种变化，以及地上那件东西的样子跟着改。</p>
+</div>
+
+<div class="card">
+  <h2>6. 灶边刚出炉</h2>
+  <div class="meta"><span class="pill low">难度 低到中</span></div>
+  <p>走进团团屋做饭。饭一出来，很快就有小球来吃，你能立刻看见这顿饭被用掉。</p>
+  <div class="row"><b class="label">玩家做什么</b>进团团屋，在灶边按现在的「做饭」互动，等一小会儿把一碗热食做出来。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>饭好了，碗和热气先出现；大约半分钟内，附近一只饿了或路过的球走进来吃。你能看见它走近、低头吃、吃完颜色暖一点，也许满足地停一下。这整个过程最好压在一两分钟里，不要做成很长的小游戏。</div>
+  <div class="row"><b class="label">随机在哪里</b>有时来的是你以为会来的那只，有时是另一只路过的；有时它吃了一半，把碗分给刚进门的朋友；偶尔这碗味道偏了，吃的球愣一下，或开心得跳了一小下。不要做成「做坏了就没了」，只是这顿饭的结局不完全由你点单。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>做饭不再是「按一下，数字加一份食物」。你看见了热气、看见了谁走进来吃、看见这间屋子因为你刚忙过而热闹了一下。</div>
+  <p>团团屋里做饭已经有了，主要是让「饭好了」立刻引来一位食客，并把吃的过程演清楚。</p>
+</div>
+
+<div class="card">
+  <h2>7. 新组合亮一下</h2>
+  <div class="meta"><span class="pill low">难度 低到中</span></div>
+  <p>投放时发现一种新的形状组合，本来就会加一点知识。把这一下做成「眼前刚长出来的东西，自己亮了一下」，而不是去翻图鉴才知道发生了什么。</p>
+  <div class="row"><b class="label">玩家做什么</b>仍是现在这样，用圆物、成条或方块放到某一格。如果这次是你还没见过的组合，就走这个短循环；已经见过的，就和平时一样轻轻生成，不必每次都大动作。</div>
+  <div class="row"><b class="label">大约一分钟内看见什么</b>东西在你眼前长出来的那几秒里，周围地面轻轻亮一圈，形状稍微多一点变化；附近若有小球，会走过来看一眼。大约半分钟后平静下来，但这件新东西会留下一个很小、以后还能认出来的差别（比如一种只在第一次出现过的颜色或纹样）。图鉴里会记上，不必同时弹大图。</div>
+  <div class="row"><b class="label">随机在哪里</b>生成结果本来就带着「形状 + 格子 + 颜色」的不确定。第一次亮起来的方式也可以略有不同：有的会多开一朵小花，有的会让旁边的草歪一点，有的会引来一只球围观。你有意去放，世界却按自己的脾气长出来。</div>
+  <div class="row"><b class="label">为什么会有成就感</b>你说过「会长出不同东西、新组合」是有意思的。把「有意思」放在生成的那几十秒里，人就能立刻感到「我发现了一件新事」，而不必靠一长串图鉴进度条。</div>
+  <p>发现新组合和知识奖励已经有了，主要是把第一眼做明显，并给这件东西一个很小的永久差别。</p>
+</div>
+
+<h2>建议先做哪几条</h2>
+<p>先做循环最清楚、一两分钟内一定能看见结果、又不会一不小心做成成就系统的。建议先做这 3 条：</p>
+<ol class="priority">
+  <li><strong>小小愿望（第 1 条）。</strong>最容易让人明白「我刚做成了一件事」。愿望要少、要短，结果允许偏一点。</li>
+  <li><strong>今天的几件小事（第 4 条）。</strong>直接回应「想要成就感、但不要又长又多的成就系统」。一次只有 3 件，做完就换，不做也完全没问题。它也可以把第 1、第 3、第 6 条里的事变成当天的邀请，而不用另做一套目标。</li>
+  <li><strong>一连串的小事（第 2 条）。</strong>不必新键，也不必新界面，就能让村子马上「回答」你。记得影响要收着，不要全员一起跳。</li>
+</ol>
+<div class="note">第 3 条「村子会慢慢留下你的印」也很值得做，尤其是树变茂盛、常走的路被踩出来这两下，回头能认出来。可以紧接着做，但不要再加重已经让你觉得不舒服的脚印点。第 5 条是第三份「手上的东西会自己变」的短循环版，适合随后做。第 6、第 7 条相对省事，可以穿插着做，让做饭和新组合的那一下更有感觉。</div>
+
+<h2>还记在这里、眼下先不做的</h2>
+<div class="pending">
+  <p>从第三份提案里带过来，仍然有效，但不放进这一轮短循环的第一批：</p>
+  <ul>
+    <li><strong>其他生物 / 养宠物：</strong>保留，暂不做。以后可以是村里多一种会自己活动的小生物，或世界球认养一只会跟着走的小宠物；它会有自己的脾气，不必完全听你的。</li>
+    <li><strong>手上的东西会自己变：</strong>还没做。如果先做本份第 5 条「放下之后，看着它变」，就算开了一部分。</li>
+    <li><strong>跟我来、村子记住的印象：</strong>仍是可选项，现在不排。</li>
+    <li><strong>你之后会给的音效：</strong>还在等音频文件，接到的方式仍按第三份提案里说的来。</li>
+  </ul>
+  <p>脚印、进建筑互动、表情主要影响面前那只球、偶尔开花并被戴上、放下和捡起、回家睡觉，这些已经在最近几轮里做过了，不再当作「还没做」。</p>
+</div>
+
+<footer>
+  <p>你看完之后，告诉我这 3 条先做的方不方向对，或者想换掉哪一条、收掉哪一条。确认了再改游戏。仍然只在本地改，在你明确说「提交给队友」之前，不会推到队友的远端仓库，也不会开 PR。</p>
+</footer>
+</main>
+</body>
+</html>

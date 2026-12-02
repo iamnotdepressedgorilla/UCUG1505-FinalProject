@@ -71,9 +71,9 @@
 | 日期 | 2026-12-02（试玩与预览 22:08） |
 | 这一轮改了什么 | 展示屏的声场和居民群像退回第 5 轮之前的样子，只加淡淡的心情色（蓝＝低落，金＝开心）；界面和小球附近不再有 emoji；动作并排显示，各有按键也能直接点，不再用 Q 轮换；新增放下和捡起；脚印改成小圆点，小花更少见，居民能摘来戴在头上；10 秒没操作交还 AI，主动选「慢」时 60 秒；经营页换成四季小图，图例和图鉴合成单独的「图鉴」页；世界球能回家睡觉，每种建筑多了新动作；不再穿模 |
 | 对应代码提交 | `0b42335`（2026-12-02 22:09）《Prototype C round 6: revert display art (mood tint only), no emoji, side-by-side actions, drop/pick, dot prints and wearable flowers, sleep and more building chores, 10s/60s AI grace, season art and 图鉴 tab, no clipping》 |
-| 本文件夹里的文件 | [试玩.html](v6/试玩.html)、[预览.html](v6/预览.html) |
+| 本文件夹里的文件 | [试玩.html](v6/试玩.html)、[预览.html](v6/预览.html)、[玩法提案.html](v6/玩法提案.html) |
 
-**文件来源：** `小球世界-改版试玩-v6.html`、`prototype-c-preview-v6.html`。第 6 轮没有新的玩法提案。预览页最后附有这一轮的问答（哪些功能原本就有、坐标含义、形状规则等）。
+**文件来源：** `小球世界-改版试玩-v6.html`、`prototype-c-preview-v6.html`、`小球世界-玩法提案-v4.html`。预览页最后附有这一轮的问答（哪些功能原本就有、坐标含义、形状规则等）。玩法提案第四版写于第 6 轮试玩之后（2026-12-02 22:12，新加坡时间），针对「规则偏普通、缺短时可见的成果、又不想要又长又多的成就系统」，提出几条一两分钟内能看见结果的短循环玩法。
 
 ## 给组员的说明（notes/）
 
