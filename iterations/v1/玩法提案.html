@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小球世界 · 玩法拆解与改进提案</title><style>
+:root{--ink:#24302c;--muted:#5d6b66;--bg:#f6f3ea;--card:#fffdf7;--accent:#2f7d6d;--warm:#e0894a;--line:#e4dccb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7em;line-height:1.3;margin:.2em 0 .6em;color:var(--accent)}
+h2{font-size:1.25em;margin:2em 0 .7em;padding:.35em .8em;background:var(--accent);color:#fff;border-radius:10px}
+blockquote{margin:1em 0;padding:.8em 1em;background:#eef5f1;border-left:4px solid var(--accent);border-radius:8px;color:var(--muted);font-size:.93em}
+blockquote p{margin:0}
+ol,ul{padding-left:1.3em}
+li{margin:.55em 0;padding:.6em .8em;background:var(--card);border:1px solid var(--line);border-radius:10px}
+li::marker{color:var(--warm);font-weight:700}
+ul>li{list-style:disc}
+p strong,li strong{color:#1d5b4f}
+em{color:var(--warm);font-style:normal;font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:#efe9da;padding:.08em .35em;border-radius:5px;word-break:break-all}
+@media (max-width:480px){body{font-size:15px}main{padding:18px 12px 40px}h1{font-size:1.45em}li{padding:.5em .65em}}
+</style></head><body><main><h1>小球世界 · 玩法拆解与改进提案</h1>
+<blockquote>
+<p>依据：fork <code>iamnotdepressedgorilla/UCUG1505-FinalProject</code> 的 main 分支（提交 0ed9204，2026-12-01 11:37 新加坡时间）。我读了根目录 README、AGENTS.md、AI 使用声明、project_spec、design diary（只读），以及 Prototype C 的文档和源码。下面的“文件:行号”默认都在 <code>prototype_c/world/</code> 里。这份文档只是分析和建议，仓库里一行都没改。</p>
+</blockquote>
+<h2>一句话核心玩法</h2>
+<p><strong>观众往桌上放东西（或者操控世界球帮忙），东西会变成果树、矿脊或房子；6 只小球自己采集、盖房、取暖，熬过一个十天的冬天。巨碑能让它们取暖，但开得越久落灰越重。十天结束（或最后一只小球死去）时，按“冷不冷、脏不脏”给出四种结局之一。</strong></p>
+<p>再具体一点：
+- <strong>居民做什么</strong>：饿了吃饭，累了回屋睡，按公仓缺什么去采木头、石头、食物。物资够了才去工坊研究，房子缺了会自己盖，房子老了自己翻修或拆掉。冷了去巨碑旁取暖，落灰多了自己去搬石头换滤料。
+- <strong>玩家做什么</strong>：放物件（摄像头或“投放”页），操控世界球（采集、送货、喂病号、打气、抚摸），在经营台改巨碑开关、采集优先项，点科技。
+- <strong>一局怎么走</strong>：暮秋 → 初霜 → 深冬 → 冬末四个时节，越往后越冷。没人时 48 秒一天，有人看着时 120 秒一天，有人伸手时最慢 24 分钟一天。</p>
+<h2>玩家发现不了的隐藏机制（共 16 条）</h2>
+<ol>
+<li><strong>放下的东西变成什么，由“形状 + 桌上哪一格 + 物件颜色”算出来。</strong> 地图按每块 7×6 个单位切成一块块地，偏红和偏蓝的物件会让结果往后错一位（colony.mjs:77-79, 937-942）。界面只写了“随摆放地点和颜色生成不同东西”。→ 玩家以为是随机的，其实可以“学会”，这正好能做成一个玩法。</li>
+<li><strong>图鉴每发现一种新组合，就送 1 份知识。</strong> 一共只有 10 种组合（圆物 3、长条 3、方块 3、巨碑 1）（colony.mjs:952；console.js:112）。→ 这是最快涨知识的办法，但没人知道总共有几种。</li>
+<li><strong>知识只有 4 个来源：</strong> 开局送 6 份；居民每盖一座房 +1；工坊研究 +1；世界球带木头或石头去工坊“制样” +1（colony.mjs:37, 687, 672, 1051）。而且居民只有在<strong>公仓的木头、石头、食物三样都达标</strong>时才肯去研究（colony.mjs:621-623）。→ 公仓一紧张，科技就停了，玩家只会觉得“知识怎么不涨”。</li>
+<li><strong>建筑有寿命，开局的工坊大约第 2 天就到期。</strong> 工坊开局已经用掉一半多（158/300），菜圃大约第 2 天晚上到期，团团屋大约第 4 天（colony.mjs:24-28, 66-70）。不学「榫卯翻修」就修不了，只能拆掉（colony.mjs:602-606）。→ 这是第一个真正的危机，但没有任何预警。</li>
+<li><strong>居民会自己盖房。</strong> 只要木石够，它们会自动补齐“每 8 人一座屋、1 座工坊、2 块菜圃”（colony.mjs:608-616）。→ 玩家以为必须靠自己放东西才有房子。</li>
+<li><strong>落灰和滤料是一条完整的连锁规则。</strong> 巨碑只在开着的时候排灰，滤料能拦住 86%（colony.mjs:885-895）。污染到 26%、某座碑滤料低于 8% 时，居民才会去<strong>离那座碑 8 格以内</strong>的矿脊采石。每份石头补 15% 滤料（colony.mjs:43, 593-600, 900）。→ 矿脊离碑远了，居民就永远不会去换滤料。</li>
+<li><strong>没装滤料的碑会直接往附近喷“新烟”</strong>，伤害是装了滤料时的 7 倍左右（1 对 0.14）（colony.mjs:708）。</li>
+<li><strong>“居民自调”模式有隐藏开关条件</strong>：余温低于 62%、天够冷、而且有累了的小球站在碑的范围里，碑才会开；余温超过 93% 就关（colony.mjs:880-883）。</li>
+<li><strong>庄稼会互相授粉。</strong> 果树或菜圃 5.5 格内有同类，就长得更快（最多快 40%）。落灰和寒冷会让它们长得慢（colony.mjs:39, 132-136, 798-802）。→ 把绿色的东西放在一起更好，但完全没提示。</li>
+<li><strong>生病和死亡是“两段式”。</strong> 先累积“负担”，到 68% 小球就停工休养；只有在休养时才掉生命，掉到 30% 是濒危，0 就死。负担降到 34% 以下、生命恢复到 70% 才回去干活（colony.mjs:43, 711-722, 745-753）。</li>
+<li><strong>抚摸不一定是好事。</strong> 只对 5.5 格内的小球有效，每 8 秒一次。正在睡觉、很累、很饿或心情差的小球会“缩开”，心情反而<strong>下降</strong>（colony.mjs:38, 1096-1115）。愿意靠近的小球心情 +0.13，接下来 12 秒干活快 1.5 倍（colony.mjs:787）。</li>
+<li><strong>声音有两种效果。</strong> 很大声（音量超过 0.8）会吓到附近小球，让它心情下降，冷却 7 秒。持续<strong>低沉、小声地哼</strong>，苔兽会跟着世界球走（colony.mjs:811-815, 1068-1075）。</li>
+<li><strong>旅人会来。</strong> 公仓食物至少有（人数+3）×2 份、污染不超过 68%、至少一半居民健康、屋里还有 3 张空床时，三位旅人（茴香、阿栗、山岚）会从边上走进来，每局只来一次（colony.mjs:847-872）。→ 这其实是最好的“奖励”，但没人知道要攒粮。</li>
+<li><strong>采集优先项的实际效果</strong>是把这种物资的目标量翻倍，再给它额外加分（colony.mjs:620, 630）。天越冷，居民想要的食物越多（colony.mjs:619）。</li>
+<li><strong>结局有四种，而且有具体的门槛</strong>：全灭 → “最后的居民离世”；污染超过 68% → “碑脚的灰”；平均受冻时间超过约 63 个游戏小时 → “回家取暖的路”；都没有 → “冬末的生活”（colony.mjs:918-924）。</li>
+<li><strong>变速规则全靠计时。</strong> 没人时每秒 30 个游戏分钟，有人时 12，被干预时 1。空闲 20 秒后用 10 秒加速。摄像头里有 3% 的画面变了就算“有人伸手”（exhibit-clock.mjs:4-6；installation.js:6）。操控世界球每次最多 35 秒，到点自动收回（colony.mjs:32, 1197）。</li>
+</ol>
+<h2>代码里有但没说明的功能</h2>
+<ul>
+<li><strong>暂停和调速其实已经有了。</strong> 暂停按钮在经营台日期下面。手动调速滑块（每秒 1–30 个游戏分钟）藏在「装置 → 速度滑块」里（console.js:395, 455）。</li>
+<li><strong>世界球的“打气”动作</strong>：走近任何小球都能点，效果和抚摸一样会加速干活（colony.mjs:981, 1037-1043），但说明里没写。</li>
+<li><strong>世界球不操控时会每 22 秒换一只小球跟着走</strong>（colony.mjs:840）。半路放手时，它会把货自己送回公仓。</li>
+<li><strong>那个“像细胞的东西”</strong> 是 A 屏左边的「居民群像」：一个细胞就是一只小球，位置就是它在地图上的位置。越大、跳得越快说明越有精力，边缘越扭、变成橙色说明心情差（低于 0.43），细胞之间的细线表示两只小球离得很近（installation-art.js:236-270）。</li>
+<li><strong>其实有音效，但几乎听不见。</strong> 音效是很短的“叮”，音量只有 0.047，开了麦克风后降到 0.012，而且只在经营台那台电脑上响，展示屏不响（colony-audio.js:3-30；lan-display.js 没有声音）。</li>
+<li><strong>每只小球都有名字和性格偏好</strong>（奶团爱木头、豆豆爱研究……），走路快慢也不一样（colony.mjs:71-75）。这些都存在代码里，但玩家看不到。</li>
+</ul>
+<h2>改进建议（6 条，都是“换掉”或“变简单”，不是加东西）</h2>
+<ol>
+<li>
+<p><strong>一局 = 三个 5 分钟的季节，15 分钟收尾。</strong> 把“十天 + 三档自动变速”换成固定节奏：秋、冬、春各 5 分钟，季节交替时屏幕中间提示“冬天来了”。要快进时先倒数 3 秒，旁边放一个“慢 / 正常 / 快”三档按钮。
+   <em>为什么更好玩</em>：玩家知道自己还剩多久，也不会突然被加速吓到。三幕结构自带起伏。</p>
+</li>
+<li>
+<p><strong>摸一摸 = 全村开心一下。</strong> 抚摸世界球（或者摸实体毛球）时，所有醒着的小球都开心一点，飘出一行“不知道发生了什么，但小球们莫名感到更快乐了”，再配一声软软的叫声。只保留一个小例外：睡着的小球冒“zzz”不受影响，不再扣心情。用一圈慢慢填满的光环代替 8 秒的隐藏冷却。
+   <em>为什么更好玩</em>：摸了马上有反馈，又可爱。光环让人知道“再等一下就能摸”，不用猜。</p>
+</li>
+<li>
+<p><strong>头顶一条心情条 + 一个需求气泡。</strong> 把“负担 / 生命 / 休养中 · 饥饿 · 生命 60%”这一串文字，换成每只小球头顶的一条彩条（开心时又长又红，不开心时又短又黄）。需要帮忙时再冒一个 🍎 / ❄️ / 💨 气泡。
+   <em>为什么更好玩</em>：一眼就知道谁需要什么。世界球把食物送到冒 🍎 的小球身边，气泡啪一下消失，这就是最直接的成就感。</p>
+</li>
+<li>
+<p><strong>认领一只小球：起名字，跟着它过一天。</strong> 开局时请玩家给一只小球起名，默认镜头就跟着它（它进屋时镜头也跟进去）。到季节结束时弹出一张它的“小日记卡”：今天吃了几顿、和谁贴贴了、被谁摸了。世界球探索还是主玩法，“跟随”就是不想操作时的看法。
+   <em>为什么更好玩</em>：人只会在乎有名字的角色。“我的小球”会让每个决定都变得有分量，日记卡也很适合拍照分享。</p>
+</li>
+<li>
+<p><strong>把“放东西”的规则公开一半：形状定大类，颜色定具体。</strong> 换掉现在“形状 × 格子 × 红蓝偏色”的隐藏公式，改成看得懂的对照：圆的长植物，长的长资源，方的长房子；绿色偏果树，灰色偏矿石，暖色偏房子。每类只保留一个“？”惊喜结果。图鉴改成一页贴纸墙，集齐有小奖励。
+   <em>为什么更好玩</em>：玩家开始“有意图地放东西”，同时还保留一点黑箱的惊喜，和作品主题不冲突。</p>
+</li>
+<li>
+<p><strong>每个季节只给一个看得见的小目标。</strong> 把滤料百分比、知识、科技树这些读数收起来，每季只亮一个目标，地上画一条发光的路指过去。比如秋天“攒够 18 份食物，旅人就会来”（其实就是现在隐藏的旅人规则），冬天“送 2 块石头给巨碑擦擦灰”（其实就是滤料规则）。
+   <em>为什么更好玩</em>：现在的复杂规则全都还在后台运行，玩家只需要看懂一件事。达成目标时，旅人走进村子、天空变蓝，奖励一眼就能看到。</p>
+</li>
+</ol>
+<blockquote>
+<p>小提醒：第 5 条会稍微削弱“黑箱”的味道，要不要做、做到什么程度，最好和 Emyake 商量一下。其他几条主要改的是界面和节奏，居民的模拟规则基本不用动。</p>
+</blockquote></main></body></html>

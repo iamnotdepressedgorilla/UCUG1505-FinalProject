@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 玩法提案（第三份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;--paper:#fffaf1;
+  --accent:#2b7a69;--accent-ink:#fff;--warm:#d9772c;--line:#e6ddcc;
+  --low:#2b7a69;--mid:#c27820;--high:#b0443a;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.4em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:.45em}
+h3{font-size:1.02em;margin:1.3em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84em;background:#efe8d8;
+  padding:.05em .35em;border-radius:5px;word-break:break-all}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h3{margin:.1em 0 .45em}
+.kicker{font-size:.8em;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.meta{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0 .2em}
+.pill{display:inline-flex;align-items:center;gap:.3em;font-size:.78em;font-weight:700;
+  padding:.15em .55em;border-radius:999px;background:#efe8d8;color:#4a4336}
+.pill.low{background:#e1f3ec;color:var(--low)}
+.pill.mid{background:#fbe9d2;color:var(--mid)}
+.pill.high{background:#f8e2df;color:var(--high)}
+.pill.doing{background:#dceaf7;color:#1e5678}
+.pill.hold{background:#eeeae2;color:#6a6458}
+h2 .pill{background:#fff;color:var(--accent)}
+.row{margin:.55em 0;padding:.55em 0 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row b.label{display:block;font-size:.82em;color:var(--accent);margin-bottom:.15em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.priority{counter-reset:step}
+.priority li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:.85em 1em .85em 3.2em;margin:.7em 0;position:relative}
+.priority li::before{counter-increment:step;content:counter(step);position:absolute;left:.7em;top:.85em;
+  width:1.8em;height:1.8em;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:grid;place-items:center;font-size:.9em}
+.priority{padding-left:0}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+  .card,.priority li{padding:.85em .8em}
+  .priority li{padding-left:3em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 先看的草案</div>
+  <h1>小球世界 · 玩法提案（第三份）</h1>
+</header>
+
+<div class="lead">
+  <p>第三份草案，继续补记想法。这里写的是玩法想法，不是已经改好的界面。没有推到 GitHub，也没有开 PR。后来补上的包括：手上的东西可能会自己变；另外，其他生物 / 养宠物这个想法先记下，标记为「保留，暂不做」。脚印痕迹、进建筑与互动，现在已经在第五版里动手做了，下面用「第五版在做」标出。</p>
+  <p>依据：本地分支 <code>tinho-ux-revamp</code> 里的 Prototype C，以及你这次说的新方向——游戏重点从「用随机物件搭建筑」，转到「让小球自己去探索」；同时保留两类玩家（操控世界球 / 放东西建造）；并把「人类对虚拟世界的影响，未必会达到想要的效果」嵌进操控小球这条玩法里。</p>
+  <p>下面每条都写了：具体规则、玩家会看到什么、为什么符合主题、做起来难不难，以及大概改哪段代码。代码位置默认都在 <code>prototype_c/world/</code> 里。</p>
+</div>
+
+<h2>1. 脚印痕迹 <span class="pill doing">第五版在做</span></h2>
+<p>这一条现在已经在第五版里动手做了，先记在这里方便对照。只记录人在主动操控世界球时走过的路。电脑重新接管之后，它自己走的那几步不算。你说规则还没想好，下面给三个可以单独做、也可以搭配的方案，都尽量保住「你留下了影响，但结果不一定是你想要的」。</p>
+
+<div class="card">
+  <div class="kicker">三个方案都一样的前提</div>
+  <ul>
+    <li>只有世界球正被玩家操控、并且人正在移动时，才往地上记一笔。松手几秒后控制权还给 AI，之后的路径全部丢掉，不画、不生效。</li>
+    <li>不是每一帧都记，大概每走出 0.5～0.8 格记一个点，避免地上密密麻麻。</li>
+    <li>脚印会慢慢变淡，一局里也不会永远留着（建议大约 2～3 个游戏日淡完），不然后期地面会很脏。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>方案 A：看得见的脚印，偶尔「沾」到旁边的东西</h3>
+  <p class="kicker">建议先做这个</p>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <div class="row"><b class="label">规则</b>走过的地上留下一串浅浅的小印。每留下大约 8～12 个脚印，就在附近随机挑一个物件或一小块地，发生一件小事。可能是：旁边的果树冒出一朵异色花、矿脊上多了一小块青苔、脚印里长出一颗不能吃的小蘑菇、或者一块地的颜色轻轻变了。大多数是好看的、无害的；偶尔会有一点不便，比如蘑菇挡了半步路，或者青苔让这块地采收稍慢一点点。</div>
+  <div class="row"><b class="label">玩家看到什么</b>自己走过去，身后有一串会发光、慢慢淡掉的小点。偶尔附近「叮」一声，某个物件外形有一点变化，世界日志写一句很短的话，例如「世界球走过的地方，矿脊上多了一层青苔」。不要弹大窗口。</div>
+  <div class="row"><b class="label">为什么符合主题</b>你只是走路，世界自己决定「沾」到什么。你可能想抄近路，结果路上长了蘑菇；你可能只是闲逛，结果一棵树变得更好看。</div>
+  <div class="row"><b class="label">代码挂钩</b>在 <code>colony.mjs</code> 的 <code>command({type:'move'})</code> 和每帧推进（大约 1215 行附近，判断玩家正在操控且正在转向）里，给世界球加一条 <code>trail</code>。效果计算可以放在同文件的推进逻辑里，用现成的 <code>notice()</code> 写日志。地上的小点可以画在 <code>lenses.js</code>——这里已经在画建议路线的小白点（大约 75～85 行），脚印可以用类似的办法画，只是样式改成更像足迹、并且会淡出。</div>
+</div>
+
+<div class="card">
+  <h3>方案 B：走着走着，地上冒出一件东西</h3>
+  <div class="meta"><span class="pill mid">难度 中偏高</span></div>
+  <div class="row"><b class="label">规则</b>人操控着连续走完一段足够长的路（比如大约 20 步）后，在脚印附近的空地，有机会生成一件小东西。大多数是装饰或一点点资源（一朵花、一小簇菌、一颗石子）；少数是「？」，可能是一份食物，也可能是一团会慢慢散开的灰、或一块不太方便的石头。同一片地有冷却，不会一路走一路刷。</div>
+  <div class="row"><b class="label">玩家看到什么</b>走着走着，身后某一处轻轻钻出一样东西。不一定立刻明白它是好是坏，靠近看（或过一会儿）才知道。</div>
+  <div class="row"><b class="label">为什么符合主题</b>你留下了痕迹，世界把它「生成」成一件你没点过菜单的东西。这就是你说的 generative / random 的感觉。投放玩法是「故意放一件东西，再看它变成什么」；脚印玩法是「我只是走过，它自己长出来了」。</div>
+  <div class="row"><b class="label">代码挂钩</b>用同一条 <code>trail</code> 当触发器；生成时复用 <code>colony.mjs</code> 里 <code>drop()</code> / <code>makeSite()</code> 的一小部分（大约 937 行附近），但不要跟桌上放物件抢同一套「形状 × 格子 × 颜色」公式，免得两种玩法糊在一起。上限可以借用已有的场地数量限制。</div>
+</div>
+
+<div class="card">
+  <h3>方案 C：你的路线在展示屏上慢慢变成一幅画</h3>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <div class="row"><b class="label">规则</b>只把「人操控时」的轨迹，送到展示屏上，慢慢积成一幅画，有点像现在展示屏里声场、光场、居民群像那种生成艺术。电脑接管时走的路，一笔都不要画进去。一局结束时，这幅画可以停住几秒，当作「来访者留下的痕迹」。</div>
+  <div class="row"><b class="label">玩家看到什么</b>操作的时候地上有淡淡的印；展示屏上，路线慢慢连成一条线、一团纹样，或一幅不太规则的画。它不一定好看，也不一定像你心里想的路线图——走得急、走得绕，画出来的味道会不一样。</div>
+  <div class="row"><b class="label">为什么符合主题</b>这是 generative 最直接的那一层：你以为在探索，屏幕上却长出了一件你没打算创作的作品。而且明确只算人走的路，正好对应你说的「电脑 take over 之后就不算」。</div>
+  <div class="row"><b class="label">代码挂钩</b>展示屏艺术在 <code>installation-art.js</code> 的 <code>createInputArt()</code>（大约 293 行）和 <code>colonyPrint()</code>（大约 229 行）。在现有的声场 / 光场 / 居民群像旁边，加一张「来访者的路线」。操作屏那侧仍用 <code>lenses.js</code> 画地上的印。</div>
+</div>
+
+<div class="note">这一条的建议：先做 A + C，让脚印看得见，展示屏上慢慢成画。方案 B 的「生成物件」先当可选项，等脚印的手感对了再加。三个方案都不要做成「按优化路线走就有奖励」——那样就变成了效率游戏，和主题相反。</div>
+
+<h2>2. 更多无法预测的东西</h2>
+<p>你说无论是自己操控这颗球，还是系统在随机生成，都该多一些没法完全操控的东西。这一条不要单独再做一套大系统，而是编进走路、互动、拆建、还有「手上拿着的东西」这些已经有的行动里。每次「意外」都要看得见、但不要重罚。下面先保留原来的几条大方向，再单独写清你新提的那一条：世界球捡到的食物或材料，过一段时间可能会自己变掉。</p>
+
+<div class="card">
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <div class="row"><b class="label">规则</b>
+    <ol>
+      <li><strong>行动会有副作用，而且不总是按你的意图走。</strong>例如：给旁边的小球打气，它可能立刻更有劲，也可能兴奋地跑去拆一座你没注意的旧房子；你跳起来打招呼，附近正在睡觉的球可能被吓醒；你把木料送进公仓，居民可能拿去翻修，也可能提前开工盖一座你没打算盖的棚。大多数时候结果是中性或轻微好笑的，不要让玩家觉得「我做好事反而被惩罚」。</li>
+      <li><strong>世界自己会出牌。</strong>已经有天气、昼夜、旅人、建筑到期、落灰这些机制，但很多发生了玩家看不见。建议把「没法控」的事件做一次显眼的播出：突然起风、一棵树提前落果、一座旧屋开始倾斜、旅人在意想不到的时候走近。不用新增一大堆规则，先把现有的藏着的事播出来。</li>
+      <li><strong>投放仍然保留一点黑箱。</strong>桌上放物件变成什么，现在其实已经由「形状 + 格子 + 颜色」算出来（<code>colony.mjs</code> 大约 937～942 行），玩家以为是随机的。这和主题是合的，不必改成完全透明。可以偶尔让结果再「偏一步」，但不要频繁到让建造玩家觉得完全没规律。</li>
+      <li><strong>意外要能回看。</strong>每件跑偏的事，用一句人话写进世界日志，特写里也要写「谁正在干什么」，不要只给画面。</li>
+    </ol>
+  </div>
+  <div class="row"><b class="label">玩家看到什么</b>不是突然弹一个「随机事件！」大标题。而是：你做了一件事，世界轻轻回了一手——小球跑去了别处、背上的食物悄悄变成了种子、地上多了一样东西、日志多了一句出乎意料的话。玩家能感觉到「我影响了它，但我没握住方向盘」。</div>
+  <div class="row"><b class="label">为什么符合主题</b>这就是初心的具体做法：人类伸了手，虚拟世界有反应，但反应不一定等于意图。操控世界球不再是「按 E 就完成任务」，投放也不再是「放下去就得到指定建筑」。</div>
+  <div class="row"><b class="label">代码挂钩</b>世界球行动的出口在 <code>colony.mjs</code> 的 <code>interact()</code>（大约 1069 行）以及 <code>command()</code> 里的抚摸、跳跃、表情。副作用就做在这些成功返回之前。居民自己的行为在 <code>completeJob()</code>（大约 655 行）。播报用已有的 <code>notice()</code>（大约 263 行），它会进世界日志和展示屏特写。投放若要「再偏一步」，改 <code>drop()</code>。</div>
+</div>
+<p>分寸很重要：太少感觉不到，太多会烦、会觉得不公平。建议每一种行动先只加 1 个低概率分支。</p>
+
+<div class="card">
+  <h3>新想法：手上的东西会自己变</h3>
+  <p class="kicker">你后来补的一条，建议当作「无法预测」里最先做、也最好懂的一块</p>
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <p>比方说：世界球跑去照亮、探望一只苔兽，刚拿到的是食物本身；但过一段时间，这份食物可能变成别的材料，或者引出别的反应。不是你点了某个按钮它才变，而是你拿在手上、走来走去的时候，世界自己发生了变化。你本来想拿去喂谁，结果送到的时候，已经不是原来那份东西了。</p>
+  <div class="row"><b class="label">规则</b>
+    <ul>
+      <li>从捡起来的那一刻开始计时。建议先在手上拿大约 20～40 秒（真实时间，暂停时不算）之后，再掷一次骰子：大约一半到六成的机会会发生变化，不是每一次都变。如果变了，还可以再等一轮，变成下一步（比如食物先变成种子，再过一会儿才发芽），但同一份东西最多变两次，避免一路变个没完。</li>
+      <li>如果你在计时结束前就送进公仓、喂给居民、或用来制样，它通常还是原来那件东西——你「赶上了」。你抱着它去闲逛、去看风景，它就更容易变。这样 randomness 和「你的打算没完全落地」是绑在一起的，而不是单纯惩罚玩家。</li>
+      <li>变完以后，互动提示要跟着改。手上已经是种子了，中间就不要再写「E　分一份食物给某某」；改成现在真正能做的事，比如放下让它发芽，或送去菜圃。</li>
+      <li>不要做成「食物坏了就没了」。变掉之后，往往是另一件还能用、只是用途不同的东西。偶尔麻烦一点可以，但不要让玩家觉得白跑一趟。</li>
+    </ul>
+  </div>
+  <div class="row"><b class="label">可以先做的几个变化</b>
+    <ol>
+      <li><strong>食物 → 种子 → 发芽。</strong>从苔兽、果树或菜圃采到的食物，过一会儿变成一小把种子。如果你还拿着，或就地放下，种子有机会在脚下冒出一株很小的芽。这株芽大多是装饰，偶尔以后能变成一点点可采的菜。你想送礼，世界却留下了一棵植物。</li>
+      <li><strong>食物变味，招来居民。</strong>食物没有变成种子，而是闻起来变了（说「坏了」也可以，但画面上不要做得很恶心）。附近的小球会被吸引过来：有的好奇地凑近，有的想吃一口，有的被味道吓得愣一下。你本来揣着口粮赶路，结果把半个村子招到了身边。</li>
+      <li><strong>其他材料也会变，但更克制。</strong>木料可能长出一层薄薄的青苔，变成「带芽的枝」，也许能当装饰或一点点燃料，却不太适合立刻拿去盖房；石材可能被捂热、或表面析出一点矿粉，居民有时会把它当成滤料的替代，有时只是觉得好看。这一类先各做一种变化就够，不要每种材料变出一长串。</li>
+    </ol>
+    <p>从苔兽那儿拿到的「菌籽」可以优先走第一条：它本来就有点像种子，过一会儿发芽或发光，会特别贴切。</p>
+  </div>
+  <div class="row"><b class="label">玩家看到什么</b>不要弹大窗口。世界球身上本来就背着一小包货物（<code>diorama.js</code> 里已经有 <code>displayCargo()</code>），变的时候这包东西外形或颜色轻轻改一下：食物变得干一些、露出种子的样子，或冒出一点芽、一点点气味的小粒子。同时世界日志加一句很短的话，例如「世界球背上的食物慢慢变成了一把种子」或「变味的食物引来了豆豆和灯芯」。如果身边的小球被招过来，他们走过来就好，不必再加字幕条。</div>
+  <div class="row"><b class="label">为什么符合主题</b>你伸手拿到的是食物，你的意图也很清楚；世界过了一会儿，把它变成了另一件事。影响还在，结果却不是你当初想要的。这和脚印、投放的黑箱是同一家人，而且发生在「我正拿着它」这种最容易注意到的时刻。</div>
+  <div class="row"><b class="label">代码挂钩</b>货物本身在 <code>colony.mjs</code> 的 <code>state.ball.cargo</code>（现在是 <code>{kind, amount}</code>，捡起来时在 <code>interact()</code> 里赋值）。给它加上捡起时间和当前形态即可，例如 <code>pickedAt</code>、<code>form</code>。计时和掷骰放在同文件每帧推进的逻辑里（大约 1215 行附近），暂停时不要算，变的时候用 <code>notice()</code> 写日志。送进公仓、喂食、换滤料、制样都要改成看「现在是什么形态」，这些出口在 <code>unloadBall()</code> 和 <code>interact()</code>。背上那包东西的外观在 <code>diorama.js</code> 的 <code>displayCargo()</code>（大约 616、710 行）。中间的互动提示已经会读 <code>ball.cargo</code>（<code>ballInteractions()</code>），变完之后提示会跟着种类走；若加了「放下发芽」这种新行动，在这里补一种即可。</div>
+</div>
+
+<h2>3. 进建筑，跟里面的东西互动 <span class="pill doing">第五版在做</span></h2>
+<p>这一条现在已经在第五版里动手做了，先记在这里方便对照。你举例说了做饭，还有「给灯芯打气」。先说清楚一件容易混的事：<strong>灯芯是村里一只小球的名字</strong>（比较喜欢建造），「打气」在现在的游戏里已经有了——走近任何居民，按 E，就可以给它打气，接下来一段时间做事更有劲。我按「走进屋子、能做饭，以及像给灯芯打气这样的互动，提示都要出现在画面正中间、而且更明显」来写。</p>
+<div class="note">如果你其实想要的是「屋子里有一盏灯，可以给灯芯打气」这种道具，也可以另做，但和现在这只叫灯芯的小球不是一回事。你看完如果不是这个意思，再说，我再改这条。</div>
+
+<div class="card">
+  <div class="meta"><span class="pill low">提示加强 低</span><span class="pill mid">进屋和做饭 中</span></div>
+  <div class="row"><b class="label">规则</b>
+    <ul>
+      <li><strong>能进屋。</strong>世界球走到团团屋、工坊、或者做饭的那一侧门口，就可以进去。镜头已经有一点会跟进屋里的逻辑（<code>lenses.js</code> 大约 233～247 行），可以在这个基础上，让室内站位和互动更清楚。</li>
+      <li><strong>屋里先做 3 件事就够：</strong>走进厨房按 E 帮忙做饭（短短忙一会儿，做出一份食物；大多数是普通的一餐，偶尔味道偏了，吃的小球反应会不太一样）；走近灯芯或任何一只居民，按 E 给它打气（规则沿用现在的，但提示必须在画面正中间、又大又清楚）；走到工坊工作台，手上有木或石时按 E 制样（已经有了，同样把提示写清楚）。</li>
+      <li><strong>提示怎么出现：</strong>就在画面正中、世界球稍下方，出现一块短短的提示，例如「E　给灯芯打气」或「E　帮忙做饭」。带一个大号的按键样子，一句话说明，不要一段说明文。附近同时有几件事时，用 Q 切换，当前这一件要最大最亮。</li>
+    </ul>
+  </div>
+  <p>第二版里，互动提示其实已经移到画面中部偏下（<code>console.css</code> 里的 <code>.c-prompt</code>，大约在屏幕 61% 的位置）。如果你还是觉得不够显眼，这一条就做「加强」，而不是从零开始：字再大一点、加浅浅的底、世界球头顶再跟一个小标记。</p>
+  <div class="row"><b class="label">玩家看到什么</b>走进屋子，中间立刻出现「可以做什么」。按 E 就能做饭或打气，不必先去侧边栏找按钮。做完有短短的动作和一句日志，例如「世界球在灶边做了一份热食」或「灯芯收到鼓励，做事更有劲了」。</div>
+  <div class="row"><b class="label">为什么符合主题</b>探索玩法要成立，玩家得知道「我能进这个地方、能跟这个东西互动」。提示变清楚，是在帮玩家动手；而做饭偶尔味道偏了、打气之后对方跑去干别的，则把「结果不一定如你所愿」留在互动里。</div>
+  <div class="row"><b class="label">代码挂钩</b>现在世界球能做的事，都在 <code>colony.mjs</code> 的 <code>ballInteractions()</code>（大约 979 行）和 <code>interact()</code>。做饭作为新的一种行动加进去。居民做饭已经写在 <code>provisions.js</code>（灶台和食谱，大约 58～105 行），最好复用同一套，不要另写一套厨房。提示的文案和按钮在 <code>console.js</code>（大约 497～500、912～929 行），样式在 <code>console.css</code> 的 <code>.c-prompt</code>。室内镜头在 <code>lenses.js</code> 大约 233 行。</div>
+</div>
+
+<h2>4. 拆和建，也可以更好玩</h2>
+<p>居民本来就会自己盖房、翻修、拆掉到期的旧建筑。现在这些事往往只在日志最底下闪一句，很容易错过。这一条不是再做一套「玩家自己当建筑师」的主线，而是让拆和建被看见，并且偶尔能伸手参与——参与了，也不保证按你的想法收场。</p>
+
+<div class="card">
+  <div class="meta"><span class="pill mid">难度 中</span></div>
+  <div class="row"><b class="label">规则</b>
+    <ol>
+      <li><strong>开工和拆屋都要播出。</strong>有小球决定盖、修或拆的那一刻，就给一次特写，字幕写成「灯芯正在拆旧工坊」或「奶团正在搭一座团团屋」，不要只写「自动跟拍最值得看的小球」。地上可以用一圈浅痕或一堆材料，标出即将动工或拆除的位置。</li>
+      <li><strong>先给预警。</strong>建筑本来就有寿命，开局的工坊大约第 2 天就会到期。到期前半天到一天，房子外观开始倾斜、掉渣，旁边冒一个很小的标记。玩家如果愿意，可以帮忙送木料去翻修；也可以不管，看居民自己决定修还是拆。</li>
+      <li><strong>玩家可以伸手，但世界有自己的主意。</strong>世界球可以把木、石送到工地，缩短建造或翻修的时间；也可以在拆屋时帮忙搬材料。不过：你指定想保下来的房子，居民仍可能拆；你在某块空地上来回走（留下脚印），居民有时会把新房子盖在附近，有时偏偏盖到别处。这不是故意作对，而是「你的痕迹只是建议，不是命令」。</li>
+      <li><strong>拆完不必是空白。</strong>拆掉之后，这块地有时会留下地基，有时冒出一小片菜、一朵花，有时什么都没有。要克制，不要每次拆完都长出新东西。</li>
+    </ol>
+  </div>
+  <div class="row"><b class="label">玩家看到什么</b>远处突然有小球围在一块地上忙，镜头给一个短特写，中间或特写框里写清楚谁在干什么。想帮忙就走过去，中间出现「E　把木料送到工地」。不想管也可以只看。拆完或盖完，地面和日志都有变化。</div>
+  <div class="row"><b class="label">为什么符合主题</b>建造不再是「投放页上的主线」，而是村里自己会发生的事。你能影响它，但不能下达最终指令。你想留的房子可能还是被拆了；你随手走过的空地，却可能变成新屋——正好是「影响未必等于预期」。</div>
+  <div class="row"><b class="label">代码挂钩</b>开工和完工在 <code>colony.mjs</code> 的 <code>completeJob()</code>（<code>build</code> / <code>repair</code> / <code>salvage</code>，大约 682～696 行），以及居民接到这些工作的时候。在「刚接到」和「做完」各发一次 <code>notice()</code>，让特写优先跟这边。特写文案在 <code>lenses.js</code> 的 <code>#closeup-caption</code>（大约 17～20、302 行），改成写「谁正在干什么」。世界球参与仍加到 <code>ballInteractions()</code>。营造 / 拆解次数已经有统计，不必再做一套计数。</div>
+</div>
+
+<h2>5. 音效：你的音频怎么接进去</h2>
+<p>你说之后会给一些新的音频，例如抚摸世界球时发出可爱的声音。下面先把「文件怎么命名、放哪、格式是什么」定好，音频一到就可以接，不必等所有玩法都做完。</p>
+
+<div class="card">
+  <div class="meta"><span class="pill low">难度 低</span></div>
+  <div class="row"><b class="label">现在是什么样</b>游戏音效全是代码里现场合成的短音，没有用到录音文件，写在 <code>colony-audio.js</code>。已经有一组名字，比如 <code>pet</code>（抚摸）、<code>purr</code>、<code>hello</code>、<code>jump</code>、以及六种表情。摸世界球时会走 <code>pet</code> 这一下。展示屏那边目前没有声音。</div>
+  <div class="row"><b class="label">格式和放置</b>优先用短的 <code>.mp3</code>（兼容好、体积小），也可以同时给一份 <code>.wav</code> 当备份。单条尽量在 1～3 秒，不要做成很长的背景音乐。音量先按「文件本身不要削波、也不要太小声」来给，游戏里再统一调。文件放在 <code>prototype_c/world/assets/audio/</code>（这个文件夹现在还没有，接到时候再建）。</div>
+  <div class="row"><b class="label">文件名请和现在的音效名字对齐</b>
+    <ul>
+      <li><code>pet.mp3</code>：抚摸世界球（或摸实体毛球）时的可爱叫声，这是最优先的一条</li>
+      <li><code>pet-2.mp3</code>、<code>pet-3.mp3</code>：同一件事的不同版本，游戏会随机挑一条，避免每次都一模一样</li>
+      <li><code>jump.mp3</code>：起跳</li>
+      <li><code>hello.mp3</code>：跟附近小球打招呼 / 打气</li>
+      <li><code>emote-happy.mp3</code>、<code>emote-wink.mp3</code>、<code>emote-angry.mp3</code>、<code>emote-surprised.mp3</code>、<code>emote-sad.mp3</code>、<code>emote-love.mp3</code>：六种表情</li>
+      <li>如果还有：<code>cook.mp3</code>（做饭）、<code>build.mp3</code>（盖好 / 拆完）、<code>trace.mp3</code>（脚印「沾」到东西时的轻响）、<code>place.mp3</code>（投放成功）</li>
+    </ul>
+    <p>命名请用上面这种英文小写、用连字符，不要用中文文件名，也不要空格。如果某条你暂时没给文件，游戏就继续用现在的合成音，不会报错。</p>
+  </div>
+  <div class="row"><b class="label">玩家听到什么</b>摸世界球（或之后接到实体毛球）时，先听到你提供的那一声可爱叫。其他行动有文件就播放文件，没有就维持现在的短音。右下角的静音按钮仍然有效。</div>
+  <div class="row"><b class="label">为什么符合主题</b>声音是抚摸和探索最直接的反馈。可爱、稍微有一点不规则的叫声，也会让「这颗球是活的、不完全听你指挥」更有感觉。</div>
+  <div class="row"><b class="label">代码挂钩</b>入口就是 <code>colony-audio.js</code> 的 <code>createGameAudio()</code> 和 <code>play()</code>。合成音的表在文件开头。调用的地方不用大改，抚摸、跳跃、表情已经在用这些名字。如果希望展示屏也能出声，要在 <code>lan-display.js</code> 里同样接上这套音频。实体毛球的抚摸接口已经预留，真接到硬件时，走同一个 <code>pet</code> 音效即可。</div>
+</div>
+
+<h2>6. 两个额外建议（不是你提的，先看要不要做）</h2>
+<p>这两条是我顺着同一个主题补的，可以整条砍掉，不影响前面 1～5。</p>
+
+<div class="card">
+  <h3>建议 A：跟我来</h3>
+  <div class="meta"><span class="pill mid">难度 中</span><span class="pill">补充建议</span></div>
+  <div class="row"><b class="label">规则</b>世界球靠近一两只小球时，中间出现「E　跟我来」。它们会先跟着你走一小段，但每只球都有自己的心思：可能中途饿了就去吃饭，可能被别处的动静吸引走开，也可能反过来把你带到它想去的地方（一棵树、一座旧屋、碑脚）。你以为在带路，有时其实是被带路。</div>
+  <div class="row"><b class="label">玩家看到什么</b>身后跟着一两只球，路上它们可能逐个离开，或在某个分岔自己拐弯。日志写「豆豆本来跟着走，中途去了菜圃」。</div>
+  <div class="row"><b class="label">为什么符合主题</b>这是探索玩法里很顺的一招，也最容易做出「意图和结果不一致」。</div>
+  <div class="row"><b class="label">代码挂钩</b>世界球不操控时，本来就会时不时跟着某只小球走（<code>colony.mjs</code> 大约 840 行），可以反过来复用这套跟随。在 <code>command()</code> 里加一种「跟我来」；居民的移动和选工作逻辑里，加一个短暂的「先跟着世界球，但随时可以被吃饭、睡觉、受冻打断」。</div>
+</div>
+
+<div class="card">
+  <h3>建议 B：村子记住的，不是你以为的事</h3>
+  <div class="meta"><span class="pill mid">难度 中</span><span class="pill">补充建议</span></div>
+  <div class="row"><b class="label">规则</b>一局快结束时（或展示屏上一直慢慢生成），出现一张「来访者留下的印象」：不是你做了多少件好事的清单，而是世界自己抓住的几个片段——可能是你脚印里长出的那朵怪花，可能是你打气之后灯芯跑去拆掉的那座棚，可能是你以为在抄近路、画出来却很绕的那条轨迹。短、好看、可以拍照，但内容会有一点「记错重点」。</div>
+  <div class="row"><b class="label">玩家看到什么</b>展示屏或结束画面上，一幅由脚印、片段和一句很短的话组成的印象，而不是成绩单。</div>
+  <div class="row"><b class="label">为什么符合主题</b>这几乎就是那句话的结尾：「你对这个世界的影响，未必是你以为的那样被记住。」和脚印方案 C 的路线画是同一家人，可以后做，做在那幅画的收尾上。</div>
+  <div class="row"><b class="label">代码挂钩</b>素材来自脚印轨迹和世界日志；呈现可以放在 <code>installation-art.js</code>。结束时的总结文案现在在 <code>colony.mjs</code> 大约 933 行，可以并行加一段「印象」，不要覆盖原来的结局判断。</div>
+</div>
+
+
+<h2>7. 其他生物 / 养宠物 <span class="pill hold">保留，暂不做</span></h2>
+<div class="card">
+  <p>你提到：是不是可以有一些其他的生物，或者可以养一些宠物。这个想法先记在这里，现在不做。</p>
+  <p>以后如果要做，可以是村里多一种会自己活动的小生物，或世界球认养一只会跟着走的小宠物。它会有自己的脾气，不必完全听你的，偶尔对脚印、食物或居民做出反应——仍然是「你养了它，但它不一定按你想的那样长」。</p>
+</div>
+
+<h2>建议的做的顺序</h2>
+<p>先做玩家马上能感觉到、又不太会翻车的；主题向的随机性，附着在这些行动上面，不要单独先做一套。</p>
+<ol class="priority">
+  <li><strong>进建筑和互动提示（第 3 条）。</strong> <span class="pill doing">第五版在做</span> 探索玩法的底。提示加强本身不难，做饭和进屋可以一起做。没有这一条，玩家还是会觉得「我不知道能干什么」。</li>
+  <li><strong>音效接口（第 5 条）。</strong>难度低，不挡别的开发。你音频一到就可以换上。抚摸优先接。</li>
+  <li><strong>拆和建被看见、能伸手（第 4 条）。</strong>让「村子自己在动」被看见，也给探索一些天然的目标，又不会把主线改回建造。</li>
+  <li><strong>脚印：先做方案 A + C（第 1 条）。</strong> <span class="pill doing">第五版在做</span> 这是新方向里最能代表主题的东西。先让脚印看得见、展示屏上能成画。方案 B 的「生成物件」先等一等。</li>
+  <li><strong>把「意料之外」编进上面这些行动里（第 2 条）。</strong>先做「手上的东西会自己变」：规则清楚，也最能做出你说的 randomness。其他行动上的低概率副作用，等走路、做饭、打气、拆建都有了再加，不要单独先做一套。</li>
+  <li><strong>「跟我来」和「村子记住的印象」（第 6 条）。</strong>可选项。前面几条你觉得方向对了，再决定做不做、做哪一条。</li>
+  <li><strong>其他生物 / 养宠物（第 7 条）。</strong> <span class="pill hold">保留，暂不做</span> 先记在提案里，现在不排进开发。</li>
+</ol>
+
+<footer>
+  <p>你看完之后，直接告诉我：除了第五版已经在做的脚印和进建筑，还有哪几条要做、哪几条不要，以及「手上的东西会自己变」要不要按上面这几条例子先做。确认了再动手改还没开工的部分。仍然只在本地改，在你明确说「提交给队友」之前，不会推送到远端，也不会开 PR。</p>
+</footer>
+</main>
+</body>
+</html>

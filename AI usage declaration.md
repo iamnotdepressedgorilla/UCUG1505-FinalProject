@@ -488,3 +488,9 @@ AI（Codex）在经营台日期下方加入暂停、继续与重新开局按钮�
 ### 2026-12-01 — 原型归档
 
 AI（Codex）按团队要求，将工作区已有的 Prototype B、Prototype C、项目 README 和 AI 使用声明一并整理为 Git 提交。提交前运行了 Prototype C 的全部 81 项自动检查，全部通过。
+
+### 2026-12-02 — 将各轮试玩、预览和玩法提案归档到 iterations/
+
+- AI（Grok Bot）按用户要求，把本地第 1 到第 5 轮的试玩 HTML、预览页和玩法提案整理进 `iterations/`，并准备推送到本人 fork（`iamnotdepressedgorilla/UCUG1505-FinalProject`）的 `iterations` 分支。该分支从上游 `main` 的 `0ed9204` 分出，只存放归档，不包含 `tinho-ux-revamp` 上的游戏代码改动。
+- 各轮对照、文件来源和本地代码提交号写在 `iterations/README.md`。第 2 轮没有单独的玩法提案，仍沿用第 1 轮分析；玩法提案第三版写于第 4 轮期间，v4 与 v5 各放一份相同副本。给组员的三份说明放在 `iterations/notes/`。
+- 本次没有修改 Prototype C 源码，没有推送 `tinho-ux-revamp`，没有向 `EmyakeLin/UCUG1505-FinalProject` 推送，没有开设 Pull Request，也没有参与 design diary 写作。
