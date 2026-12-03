@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 玩法提案（第六份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--warm:#d9772c;--line:#e6ddcc;
+  --low:#2b7a69;--mid:#c27820;--high:#b0443a;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.45em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4}
+h3{font-size:1.02em;margin:1.35em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.4em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.meta{display:flex;flex-wrap:wrap;gap:.4em;margin:.15em 0 .7em}
+.pill{display:inline-flex;align-items:center;font-size:.78em;font-weight:700;
+  padding:.15em .55em;border-radius:999px;background:#efe8d8;color:#4a4336}
+.pill.rec{background:#e1f3ec;color:var(--low)}
+.pill.low{background:#e8f4ee;color:#2b7a69}
+.pill.mid{background:#f3eed8;color:#8a6a1a}
+.pill.midhigh{background:#fbe9d2;color:#c27820}
+.pill.high{background:#f8e2df;color:#b0443a}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.05em;margin:.75em 0;
+  box-shadow:0 1px 0 #fff inset}
+.tier h3{margin:.1em 0 .45em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em;margin:1em 0}
+.pending{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em}
+.pending li{margin:.45em 0}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 和组员看的草案</div>
+  <h1>小球世界 · 玩法提案（第六份）</h1>
+</header>
+
+<div class="lead">
+  <p>写于 2026-12-03 10:30（新加坡时间）。这是设计说明，还没有按这份改游戏，也没有开 PR。</p>
+  <p>你问的是：教程结束之后，玩家到底是来干什么的？要达到什么目的？多少分钟之内要完成？一局结束时发生什么？</p>
+  <p>后来你又补了一句：不要只有一个目的。要有低、中、中高、高四档目标，对应不同结局。低的那一档，几乎谁玩完都能到，而且要让人觉得安心、圆满。高的那一档，不要太容易一次就拿到。这样人才会留下来，再玩一遍，去看别的结局。</p>
+  <p>第 11 轮已经有了新手引导、天气灾害，以及教程后的几个小目标。但小目标做完，画面会说「接下来，照你的节奏生活吧」——世界又变回沙盒。一局结束时，四种收尾其实已经写在规则里，玩家却几乎感觉不到。这份就是把「这一趟为什么存在、要过完什么、结束时看见什么」说清楚。不另做一套很重的系统，尽量用现在已经有的东西。</p>
+</div>
+
+<h2>一、玩家到底想从这游戏里得到什么</h2>
+<p>先从玩的人这边想，再定规则。进到这个世界里，人多半想要三件事：</p>
+<div class="facts">
+  <ol>
+    <li><strong>知道自己来干什么。</strong>不要教程一结束就只能走来走去、按 E。要有一句说得清的话：我是谁，这个冬天要过完什么。</li>
+    <li><strong>安心地过完一趟。</strong>玩了十分钟，要觉得「我来过，这件事有头有尾」。不是被成绩单追着跑，也不是突然被丢到「我的足迹画 / 本局结局」面前，却不知道那是什么意思。低档结局必须是真的完成，而且是温暖的、让人心安的。</li>
+    <li><strong>还想再看一眼。</strong>第一次过完，可以满意地停。但要隐约觉得：这个村子，好像还能过得更好，还有别的结局没见过。紧张感来自天灾、巨碑取暖会落灰、你帮的忙不一定按你想的落地。不是靠惩罚，是靠「再来一次，也许能走到更高的那一档」。</li>
+  </ol>
+</div>
+<p>后面的世界观、规则、四档结局，都对着这三件事来。</p>
+
+<h2>二、这个世界是怎么回事</h2>
+<p>雾散开的地方，有一张小小的桌面世界。<br>
+一群小球住在这里，采果、盖房、过冬。<br>
+它们有自己的心情，也有自己的主意。<br>
+不管有没有人来看，这个村子都会自己过下去。</p>
+<p>中间那颗大一点的，是世界球。它就是你。<br>
+你不是站在外头发号施令的神，而是走进这张桌子、暂时借这颗球来走路、抚摸、搬运、投放的客人。</p>
+<p>你来，是因为冬天要到了。<br>
+这个小世界需要一双愿意伸手的手，帮它们撑过这一趟冬天。<br>
+你留下的脚印、送出的食物、放下去的物件，都会改变这里。<br>
+只是改变的结果，未必正好是你原先想要的那样。</p>
+<p>开场已经有类似的句子。一局开始时，只要再补一句就够：</p>
+<div class="note">「这是一趟冬天。你有大约 10 分钟，帮它们撑过去。」</div>
+
+<h2>三、推荐的一局规则（默认用这一套）</h2>
+<p>先说清楚默认怎么玩。下面的备选只是给你挑的，不作为第一方案。</p>
+
+<h3>时长</h3>
+<div class="card">
+  <div class="meta"><span class="pill rec">默认推荐</span></div>
+  <p><strong>一局 10 分钟，走过四个时节：暮秋、初霜、深冬、冬末。</strong></p>
+  <p>大约每 1 分钟现实时间，过 1 个游戏日，十天正好十分钟。四个时节可以仍按现在的比例来，深冬稍长一点，作为这一趟最要紧的一段。</p>
+  <p>第一次来的人，先做完现在的新手引导，再正式开始这 10 分钟。引导不要占用这 10 分钟的倒计时。已经做过引导的人，开局直接进入冬天，只留上面那一句提示。</p>
+  <p>这 10 分钟里，时间要走得稳，不要再用展场那套「一上手就变得极慢、一松手就飞快」。那套变速适合路过的观众看热闹，不适合「我要在限定时间里过完一个冬天」。暂停、自己选慢或快，都可以留着；默认的「玩一局」就按大约 10 分钟走完。</p>
+</div>
+
+<h3>这一局要做什么</h3>
+<p>主线只有一句：</p>
+<div class="note"><strong>帮这个小村子撑过这个冬天。</strong></div>
+<p>具体仍是现在就会做的事：采集和运送食物、给巨碑换滤料、天气坏了去修补、需要时投放物件、用知识点科技。不新增一套任务清单。</p>
+<p>画面上始终只亮这一句主线，再配三件能看懂的事：还有没有吃的；巨碑是暖还是灰太重；现在到了哪个时节、还剩几分钟。</p>
+<p>教程里的小目标（摘果送仓、浇水、敲工坊、睡觉）可以留着当练习，但它们不是这一局的终点。练习做完，主线还在：「撑过这个冬天」。</p>
+
+<h3>四档结局（低 → 高）</h3>
+<p>不是只有「赢了 / 输了」，也不是只有一个目的。这一局结束时，按过得怎么样，走进四档结局里的一档。低的几乎谁都能到，而且要让人觉得圆满、心安。往上每一档都更难一点。最高那一档，不要轻易一次就拿到，这样才有再玩的理由。</p>
+<p>全员离世，不放进这四档里。那是「没撑住」，偶尔会发生，语气要轻，留一句「再过一个冬天」就好。默认难度下，只要人认真玩完这 10 分钟，大多数时候都应该能进到最低档，而不是走到全灭。</p>
+
+<div class="tier">
+  <div class="meta"><span class="pill low">低档 · 几乎谁都能到</span></div>
+  <h3>1. 灯火还在</h3>
+  <p>这个冬天没有散场：至少还有小球活到冬末。你来过，它们还在。</p>
+  <p>结束时的感觉：安心、有头有尾。不必优化，不必集齐图鉴，只要陪着这个村子走过这 10 分钟。这是大多数人第一次应该拿到的结局，必须像一次真正的完成，而不是安慰奖。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill mid">中档</span></div>
+  <h3>2. 家里有余温</h3>
+  <p>在「灯火还在」之上，日子过得去。大家大体吃上了饭，也靠近过巨碑取暖。也许有人冻过一阵，也许灰多了一点，但家里还有余温。</p>
+  <p>需要你真的去送过食物、理会过巨碑，不能只是走来走去。结束时会觉得：我有帮上忙，这个冬天过得去。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill midhigh">中高档</span></div>
+  <h3>3. 冬末的生活</h3>
+  <p>这个名字，现在最好的那个收尾已经在用，建议留着。全员活到冬末，灰没有压过村子，严寒也没有压过大家。</p>
+  <p>要照看食物和巨碑的平衡：碑能取暖，又不能开到落灰太重。雨雪之后，最好也去修补。这已经需要一点心思，不是随手玩完就能到。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill high">高档 · 不要轻易一次就到</span></div>
+  <h3>4. 被记住的冬天</h3>
+  <p>在「冬末的生活」之上，还要更用心。巨碑暖，但灰也压得住；天气坏过，也被修好；小球的心情没有垮掉。这一趟的足迹画里，能看出你走过、做过；图鉴或知识上，也留下一点点痕迹（比如新揭开一格，或点过一项科技）。</p>
+  <p>这一档是故意留高的。第一次不必拿到，甚至第三次也不一定。它负责那一点兴奋和「再来一次」。不要靠很碎的隐藏条件，条件仍是上面这些已经有的事，只是要同时做得比较稳。</p>
+</div>
+
+<p>四档都不要做成成就墙，也不打分、不排行。结束画面只郑重说出你这一趟走到的那一档。可以轻轻留一句：「这个村子，还有别的过法。」不要把更高档的名字和条件一次写满，免得变成核对清单。</p>
+
+<h3>周期结束时，玩家看见什么</h3>
+<p>10 分钟到了，或冬天走完，世界先停住。不要突然只弹出足迹画。结束页建议就这几块，从上到下：</p>
+<div class="facts">
+  <ol>
+    <li><strong>这一趟的结局名。</strong>例如「灯火还在」，下面两三句人话，说这个冬天是怎么过完的。</li>
+    <li><strong>村子怎样了。</strong>几只小球活到了冬末，食物还够不够，巨碑是暖还是灰重，有没有挺过天气。</li>
+    <li><strong>你留下的痕迹。</strong>本局揭开了几格图鉴、知识用在了哪项科技。没有也不要责备，写「这一趟还没来得及投放」就好。</li>
+    <li><strong>这一趟的足迹画。</strong>画还是现在这张「只记你亲手走过的路」的生成画，但配一句和本局结局相配的话。比如低档可以说：「你来过。灯还亮着。」高档可以说：「这个冬天，被好好地记住了。」画在这里是纪念，不是结局本身。</li>
+    <li><strong>两个按钮：</strong>保存这幅画；再过一个冬天。</li>
+  </ol>
+</div>
+<p>这样收尾才像一趟事情过完了，而不是沙盒突然停机。</p>
+
+<h2>四、游戏规则（给玩家看的简版）</h2>
+<p>这些都是现在已经有的规则，只是写成人话，让「10 分钟里我该管什么」清楚一点。</p>
+<div class="facts">
+  <ul>
+    <li>你是世界球。小球自己会生活，你能帮忙，不能下命令。</li>
+    <li>食物拿来吃饭、做饭。没有食物，它们会挨饿。</li>
+    <li>木料用来盖房、翻修、去工坊制样。</li>
+    <li>石材用来盖房，也用来给巨碑换滤料。</li>
+    <li>供能巨碑能取暖，但会落灰。滤料能拦住一部分灰。又暖又不太脏，是更高结局里最要紧的一件事。</li>
+    <li>知识开局有 6 点，可用来点科技。工坊制样、建成建筑、图鉴新发现，也都能得到知识。</li>
+    <li>图鉴一共大约十种组合。投放时，形状、地点和颜色会决定长出什么。还没发现的先盖住，发现了再揭开。</li>
+    <li>天气可能下雨、打雷、淹到菜圃。雨停后可以去修补。</li>
+    <li>只有你亲自操控时走过的路，才会进足迹画。</li>
+    <li>你的帮忙不一定按你想的那样落地。这不是故障，是这个世界的脾气。</li>
+    <li>一局大约 10 分钟。时间到了，冬天结束，看见上面那一页收尾。</li>
+  </ul>
+</div>
+<p>不必一次全部教完。开局一句主线，其余在靠近巨碑、第一次投放、第一次变天时，用现在这种短提示带过即可。</p>
+
+<h2>五、为什么推荐 10 分钟，以及两个备选</h2>
+<p>你原先想过：大约每轮 5 分钟，大约 15 分钟结束。第一次玩法分析里，也写过「三个 5 分钟的季节，15 分钟收尾」。</p>
+<p>现在不把「整整 5 分钟就是一局」当作默认，原因是：新手引导本身已经要花几分钟。若正式一局只剩 5 分钟，四个时节和一次天灾会挤在一起，很难既心安又把巨碑、食物都照顾到。现在无人时，十个游戏日大约 8 分钟就能走完。10 分钟和这个长度接近，展场里也不至于太拖。15 分钟更从容，但路过的人未必能坐那么久。</p>
+<p>所以默认取中间：<strong>10 分钟，一个完整的冬天。</strong></p>
+<p>若要换，只建议从下面两个里挑，不要再拆出更多套规则。</p>
+<div class="card">
+  <h3>备选 A：5 分钟的一趟冬天</h3>
+  <p>适合展场里很快换人的情况。时节要压短，或合成「入冬 / 深冬」两段。四档结局仍保留，但「被记住的冬天」会更难，也可能更看运气。低档「灯火还在」仍应容易拿到。</p>
+</div>
+<div class="card">
+  <h3>备选 B：15 分钟，三个大约 5 分钟的段落</h3>
+  <p>这是你当初的节奏：例如暮秋到初霜、深冬、冬末，各约 5 分钟。坐下来好好玩更合适，季节的起伏也更清楚。四档结局不变，只是高档更有时间去凑。</p>
+</div>
+<p>无论选哪一种，都要有固定时长、四档结局、和一页有意义的收尾。不要回到没有终点的沙盒。</p>
+
+<h2>六、和现在已有的系统怎么接</h2>
+<p>不必另起炉灶，只要把已有的东西接到「一趟冬天」上。</p>
+<ul>
+  <li><strong>食物、石材、巨碑：</strong>接到低、中、高档的判断上，并且用掉的时候要看得见。这是第五份里已经建议、现在仍然重要的部分。</li>
+  <li><strong>知识与科技树：</strong>不作为通关必修。开局 6 点，点一项有用的科技，会帮助走到更高档，并写进结束页。</li>
+  <li><strong>图鉴与投放：</strong>同样不是低档的门槛。揭开新格子，是往高档走的加分，也让人愿意在下一局再试投放。</li>
+  <li><strong>天气：</strong>是这一局中段的起伏，负责紧张感。挺过去、再修好，会接近更高的结局；修不及，也不至于直接丢掉低档的心安。</li>
+  <li><strong>心情：</strong>第五份说过，现在太容易开心。这一份不展开重做，只建议：更高档结局里，心情不要垮掉。若之后把心情调难一点，高档会更有区分度。</li>
+  <li><strong>足迹画：</strong>保留，但放在结束页里当「这一趟冬天的纪念品」，并配上和本局结局相符的一句话。不要让它单独承担结局的意义。</li>
+</ul>
+<p>主题仍然是：你伸了手，世界有反应，结果却不一定等于你的意图。四档结局也符合这一点：你以为自己在救一个冬天，最后被记住的，也许只是「灯还亮着」，也许是一个比你预想更好的冬天。</p>
+
+<h2>还记在这里、眼下先不做的</h2>
+<div class="pending">
+  <ul>
+    <li><strong>其他生物 / 养宠物、雷霆大奶豆：</strong>保留，暂不做。不放进这一局的核心规则。</li>
+    <li><strong>手上的东西会自己变、小小愿望、一连串的小事：</strong>仍可作为后来的短循环，先把「一趟冬天 + 四档结局」立住。</li>
+    <li><strong>跟我来：</strong>仍是可选项。</li>
+    <li><strong>你之后会给的音效：</strong>还在等文件。</li>
+  </ul>
+</div>
+
+<footer>
+  <p>你看完之后，先确认两件事就好：默认是不是用「10 分钟的一趟冬天」；四档结局的名字和高低，这样分是否合适。确认了再改游戏。仍然只在本地改，在你明确说「提交给队友」之前，不会推到队友的远端仓库，也不会开 PR。</p>
+</footer>
+</main>
+</body>
+</html>
