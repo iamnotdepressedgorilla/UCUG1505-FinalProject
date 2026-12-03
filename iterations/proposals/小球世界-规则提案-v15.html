@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 规则提案（第十五份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--line:#e6ddcc;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.45em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4}
+h3{font-size:1.02em;margin:1.35em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.4em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h3{margin:.1em 0 .45em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.cutkeep{display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.8em 0}
+.cutkeep .card{margin:0}
+.cut{border-color:#ead7d0}
+.keep{border-color:#cfe3da}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em 1em 1.2em;margin:.8em 0}
+.steps ol{margin:.2em 0;padding-left:1.2em}
+.now{color:var(--muted);font-size:.95em}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+  .cutkeep{grid-template-columns:1fr}
+}
+
+table{border-collapse:collapse;width:100%;margin:.8em 0;background:var(--card);font-size:.95em}
+th,td{border:1px solid var(--line);padding:.45em .7em;text-align:left;vertical-align:top}
+th{background:#efe8d8}
+blockquote{margin:.8em 0;padding:.7em 1em;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;color:#35514a}
+.rec{background:#e1f3ec;border-radius:10px;padding:.55em .85em;color:#1d5b4f}
+.sketch{margin:1em 0}
+.sketch svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 看的规则提案</div>
+  <h1>小球世界 · 规则提案（第十五份）</h1>
+</header>
+<p>给 Tin 看。只谈还没定的设计问题。<br>写于 2026-12-04 05:15（新加坡时间）。这是设计说明，没有改游戏代码，没有开 PR，没有推 origin。</p>
+<p>你已经定下、正在第 14 轮代码里做的，这份不再重复：生存是纯冬天、8 分钟；顶栏单独放「健康」，标注是整个小球生态圈大家的综合值；每个建筑旁边放一个小按钮，点了才出现指引光标和圆点路径，平时不给建议路线。</p>
+<p>每一节最后都有一句「建议」。你对每一节说「可以」或「不行」就行。</p>
+<h2>〇、先回答你直接问的三件事</h2>
+<p><strong>「均匀、温暖、存粮、心情、落灰」是原本就有的吗？</strong><br>语音里的「均匀」我理解成「居民」。这张五条状态表是我们第 12 轮新加的。底下的东西分两种：心情、存粮（食物）、落灰、死亡，组员原版就有；「温暖」这条用的受冻值，和生存／探索两个模式、四个结局、小东西，都是我们后来加的。</p>
+<p><strong>状态表上的「居民」是什么？</strong><br>是还活着的小球占全部小球的比例（活着的 ÷ 活着的＋离世的）。全部活着就是满格，有人离世就往下掉。它不是人数，也不是别的东西。建议以后不把它当一条指标。</p>
+<p><strong>小东西是原本就有的吗？是什么？</strong><br>不是，是我们第 12 轮给探索模式加的。探索开始时，在四个地标旁边的草地上各藏一样：矿脊旁的「旧灯笼」、果树下的「小铃铛」、团团屋外的「褪色的围巾」、巨碑脚下的「石头小人」。世界球走近一点，地上会冒小闪光；再走近，就算捡到，提示一句「找到了石头小人」。地上其实没有画出这个东西，捡到也没有别的用处，只推进探索进度。所以你会觉得迷惑，这是真的。</p>
+<h2>一、两个模式各自怎样算完成</h2>
+<h3>生存模式（纯冬天，8 分钟）</h3>
+<p>现在的问题：「灯火还在」在开局约两三分钟就会弹出来，之后还有「家里有余温」「冬末的生活」「被记住的冬天」。玩家不知道哪一个才算完成。</p>
+<p>建议：</p>
+<ul>
+<li><strong>完成只有一个：冬天结束（8 分钟）时，还有小球活着。</strong> 结局叫「灯火还在」。</li>
+<li><strong>更好一点（可选，不算另一个目标）：全员都活到冬末，而且顶栏健康在 60 以上。</strong> 结局叫「冬末的生活」。只是结算时多一句夸奖，不要求玩家去追。</li>
+<li><strong>软的不好结局：有小球离世，但还有小球活着。</strong> 仍然算「灯火还在」，结算写「有 X 位没能撑过这个冬天」。</li>
+<li><strong>最不好的结局：全部离世。</strong> 不写「失败」，写「灯灭了：这个冬天没有小球撑过去」。可以马上再来一局。</li>
+</ul>
+<p>中途不再弹「达成结局，要不要停下」。四档结局收成两档：灯火还在、冬末的生活。「家里有余温」「被记住的冬天」先不用。</p>
+<p>开局说明只写一句：<strong>「熬过这个 8 分钟的冬天。冬末还有小球在，就是灯火还在。」</strong></p>
+<h3>探索模式</h3>
+<p>现在的问题：没有时间限制，也写着「没有输赢」，目标是四条进度（图鉴、地点、天气事件、小东西），玩家不知道为了什么逛。</p>
+<p>建议：探索模式改成<strong>「听三件小事」</strong>（见第三节）。三件小事都听完，就是完成，结局叫「这一趟，你陪过它们了」。没有失败，可以一直逛下去。</p>
+<h2>二、生存模式的危机：最小版本</h2>
+<p>你提到：流感、靠近传染、吃药、采药、合成、疫苗；生病和死亡是健康值的两个门槛；心情不好会降低健康；亚健康。你也担心太复杂。</p>
+<p>先说现在代码里已经有的：每个小球有健康值（0 到 1）。饿、冷、吸落灰会让它掉；健康掉到 0 就离世，原因写「长期饥饿」「持续受冻」「长期吸入落灰」。另有一个「撑不住了，去休养」的状态（ailing），头上气泡「生病了」，身体会显得没精神。<strong>现在没有传染，没有药，心情也不会直接影响健康。</strong></p>
+<h3>建议的最小版本</h3>
+<p><strong>只有一个坏状态：生病。</strong> 不叫流感、瘟疫，统一叫「生病」。</p>
+<p><strong>健康值的三个门槛（每个小球）：</strong></p>
+<table><thead><tr><th>健康</th><th>状态</th><th>画面上怎么看</th></tr></thead><tbody>
+<tr><td>60 以上</td><td>健康</td><td>正常</td></tr>
+<tr><td>30 到 60</td><td>亚健康</td><td>身体稍微没精神，没有气泡</td></tr>
+<tr><td>30 以下</td><td>生病</td><td>头上气泡「生病了」，身体明显没精神</td></tr>
+<tr><td>0</td><td>离世</td><td>世界日志写「XX 离世」</td></tr>
+</tbody></table>
+<p><strong>顶栏健康</strong> ＝ 所有小球健康的平均（离世的按 0 算），显示成 0 到 100。旁边小字「大家的健康」。</p>
+<p><strong>生病怎么来：</strong></p>
+<ol>
+<li><strong>两次定时危机</strong>（8 分钟里只有这两次）：</li>
+<ul>
+<li><strong>第 3 分钟：寒流。</strong> 在屋外的小球更容易冷，头顶「好冷」。持续约 40 秒。玩家能做的：把小球带到巨碑光圈或屋里（现有的取暖）。</li>
+<li><strong>第 5 分钟：有一个小球生病。</strong> 随机挑一个，它的健康降到 25。世界日志写「XX 生病了」。</li>
+</ul>
+<li><strong>传染（只有一条规则）：</strong> 生病的小球身边很近的地方（大约两个身位），有别的小球待满 15 秒，那个小球有一半机会也生病。一局里最多同时 3 个小球生病。</li>
+<li><strong>心情影响健康（只有一条规则）：</strong> 心情低于 30% 的小球，健康每分钟多掉 3 点。不显示公式。</li>
+</ol>
+<p><strong>治病只有一条路：照料。</strong><br>世界球走到生病的小球旁边，用现有的「分一份食物给它」，或者「给它打气」。它的健康回到 60，不再传染别人。（现在的「抚摸」是摸世界球自己，附近的小球只是看着，所以不用它。）没有药、没有药材、没有合成、没有疫苗。</p>
+<p><strong>生病的小球会自己慢慢好吗？</strong> 会，但很慢：每分钟回 2 点。所以不管它不会马上死，但顶栏健康会一直偏低。</p>
+<h3>砍掉什么</h3>
+<ul>
+<li>流感、瘟疫这些名字和多种病。只有「生病」。</li>
+<li>药、采药、合成、疫苗。</li>
+<li>医疗科技分支（见第七节）。</li>
+<li>传染的距离、时间、概率不显示给玩家，只在世界日志写一句「XX 也被传染了」。</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 按这个最小版本做：两次定时危机（第 3 分钟寒流、第 5 分钟生病），一条传染规则，一条心情影响健康，一条治病的路（分食物或打气）。</p>
+<h2>三、探索模式：为了什么，哪里好玩</h2>
+<p>你说不太 get 探索模式，不确定别人要达成什么才好玩。你也提过随机事件和短剧情。</p>
+<p>建议：<strong>探索模式 ＝ 听这个岛上的三件小事。</strong></p>
+<ul>
+<li>每次开始探索，从小事库里随机抽 3 件。每件小事是一个小球的一段一两句话的小故事，加上一件你能帮的小事。</li>
+<li>小事只在世界球走近那个小球、或那个地方时才出现。不给路线，不给光标（和你定的建筑按钮一致）。</li>
+<li>左上角只写「小事 1 / 3」。</li>
+</ul>
+<p><strong>小事库（先做 5 件；地点和动作都是现有的，小事本身是新加的短剧情）：</strong></p>
+<ol>
+<li><strong>褪色的围巾。</strong> 团团屋外的草里有一条旧围巾。团团屋的小球说：「那是去年冬天落下的。」你把它捡起来送回去，它戴上，心情变好。</li>
+<li><strong>果树下的铃铛。</strong> 果树下有铃铛响。走近，一个小球说：「风一吹它就响，我喜欢在这里睡觉。」你可以摇一下铃铛。</li>
+<li><strong>雨天。</strong> 下雨了，一个小球没进屋。你靠近它，它跟着你走到屋檐下。</li>
+<li><strong>巨碑脚下的石头小人。</strong> 巨碑脚下有人堆过石头。一个小球说：「是我堆的，想让巨碑有个伴。」</li>
+<li><strong>送一朵花。</strong> 一个小球想要花。你摘一朵送给它。</li>
+</ol>
+<p>三件都听完 → 「这一趟，你陪过它们了」。之后可以继续逛。想再玩，就重新开始一局，再抽 3 件小事。</p>
+<p>好玩的地方：每一局遇到的小事不一样；每件小事都是和一个小球之间的一点交流，不是打勾。</p>
+<p class="rec"><strong>建议：</strong> 探索模式用「三件小事」，先做 5 件小事的库。</p>
+<h2>四、小东西怎么办</h2>
+<p>现状见第〇节：四样看不见的纪念品，捡到没有用处，也不告诉你它是什么。</p>
+<p>两个选择：</p>
+<ul>
+<li><strong>A. 直接删掉。</strong> 探索进度里去掉「小东西」这一条。</li>
+<li><strong>B. 变成小事里的道具。</strong> 围巾、铃铛、石头小人不再是单独的收集，而是第三节小事 1、2、4 里出现的东西。出现时，有小球告诉你它是什么、为什么在这里。旧灯笼先不用。</li>
+</ul>
+<p class="rec"><strong>建议：B。</strong> 这样小东西有了来历，也不再是一个让人迷惑的收集条。如果你觉得小事也太多，就选 A。</p>
+<h2>五、足迹画 → 生成艺术</h2>
+<p>现在的足迹画：把你操控世界球走过的路画成一条水墨线，线的颜色是那时大家的心情（世界球的心情本来就是大家心情的平均）。做事、送花、做表情的地方有一小片水彩。右边一栏写标题、日期、季节。同一条路每次画出来都一样。它现在更像一张路线图。</p>
+<figure class="sketch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <rect x="8" y="8" width="364" height="284" rx="14" fill="#f6f1e6" stroke="#e6ddcc"/>
+  <rect x="388" y="8" width="364" height="284" rx="14" fill="#f6f1e6" stroke="#e6ddcc"/>
+  <text x="26" y="36" font-size="16" font-weight="700" fill="#24302c">方案 A · 回声足迹（推荐）</text>
+  <text x="406" y="36" font-size="16" font-weight="700" fill="#24302c">方案 B · 足迹星图</text>
+  <!-- A: echo strokes -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M50 230 C 90 150, 130 250, 175 180 S 260 110, 330 150" stroke="#b0443a" stroke-opacity=".18" stroke-width="3" transform="translate(0 -34)"/>
+    <path d="M50 230 C 90 150, 130 250, 175 180 S 260 110, 330 150" stroke="#c27820" stroke-opacity=".22" stroke-width="3" transform="translate(0 -22)"/>
+    <path d="M50 230 C 90 150, 130 250, 175 180 S 260 110, 330 150" stroke="#8a6a1a" stroke-opacity=".22" stroke-width="3" transform="translate(0 22)"/>
+    <path d="M50 230 C 90 150, 130 250, 175 180 S 260 110, 330 150" stroke="#2b7a69" stroke-opacity=".18" stroke-width="3" transform="translate(0 34)"/>
+    <path d="M50 230 C 90 150, 130 250, 175 180 S 260 110, 330 150" stroke="#3a332a" stroke-width="5"/>
+  </g>
+  <g fill="#c47a3e" opacity=".8"><circle cx="120" cy="214" r="5"/><circle cx="124" cy="206" r="4"/></g>
+  <g fill="#e9799f" opacity=".75"><circle cx="232" cy="146" r="6"/></g>
+  <circle cx="50" cy="230" r="6" fill="none" stroke="#3a332a" stroke-width="2"/>
+  <circle cx="330" cy="150" r="5" fill="#3a332a"/>
+  <text x="26" y="278" font-size="12.5" fill="#5d6b66">中间粗墨线＝原足迹；两侧淡线＝同一条路重复几遍，越靠外越淡</text>
+  <!-- B: constellation -->
+  <g stroke="#6a6458" stroke-opacity=".45" stroke-width="1.4" fill="none">
+    <path d="M430 200 L480 150 L540 175 L590 110 L650 140 L720 90"/>
+    <path d="M480 150 L520 230 L600 215 L650 140"/>
+    <path d="M540 175 L600 215"/>
+  </g>
+  <g fill="#3a332a">
+    <circle cx="430" cy="200" r="4"/><circle cx="480" cy="150" r="7"/><circle cx="540" cy="175" r="4"/>
+    <circle cx="590" cy="110" r="6"/><circle cx="650" cy="140" r="8"/><circle cx="720" cy="90" r="4"/>
+    <circle cx="520" cy="230" r="5"/><circle cx="600" cy="215" r="4"/>
+  </g>
+  <circle cx="650" cy="140" r="15" fill="none" stroke="#e9799f" stroke-opacity=".6" stroke-width="2"/>
+  <text x="406" y="278" font-size="12.5" fill="#5d6b66">停下或做事的地方＝点，点越大＝停得越久；按走的顺序连线</text>
+</svg>
+</figure>
+<p>你担心两件事：做成生成艺术会和足迹没关系；但不变一下又没有生成艺术的感觉。</p>
+<p><strong>两个方案：</strong></p>
+<p><strong>方案 A · 回声足迹（推荐）。</strong><br>原来那条足迹留在中间，是最粗的墨线。同一条线按它自己的弯曲方向，往两边各重复几遍，越靠外越淡，像回声。转弯多的地方，重复的线会挤在一起、交错；走得直的地方，线就平行。做事、送花的地方长出小花或小圆点。<br>原路线一眼能认出来，但整张画有了重复、节奏和层次，是生成艺术的做法。</p>
+<p><strong>方案 B · 足迹星图。</strong><br>只取你停下来或做事的地方当「星星」（点），停得越久点越大。按走过的先后顺序把点连起来，像星座。<br>更抽象、更好看，但路本身的形状没了，和足迹的关系比较弱。</p>
+<p class="rec"><strong>建议：A。</strong> 它保留原足迹，又有生成的规律。</p>
+<h2>六、世界球在世界观里是什么</h2>
+<p>现在开场写：「中间那颗大一点的，是世界球。它就是你。」没说世界球本身是什么。</p>
+<p>你的想法：世界球是所有小球状态的综合体。</p>
+<p>代码里其实已经这样了：<strong>世界球的心情 ＝ 所有小球心情的平均；世界球的精力 ＝ 所有小球精力的平均。</strong> 所有小球都离世时，世界球的心情和精力变成 0。足迹画墨线的颜色，也是这个平均心情。</p>
+<p>建议在开场加一句：</p>
+<blockquote>「世界球身上，带着所有小球的状态。<br>大家过得好，它就轻快；大家生病、难过，它也跟着沉下去。」</blockquote>
+<p>和目标的关系：建议顶栏的「健康」也按这个办法算，等于大家健康的平均（现在代码里世界球只跟着大家的心情和精力，还没跟着健康）。这样顶栏健康就是世界球自己的状态。生存模式「灯火还在」，就是让世界球在冬末还撑得住。</p>
+<p class="rec"><strong>建议：</strong> 加这句开场；顶栏健康可以理解成「世界球的健康」。</p>
+<h2>七、科技树</h2>
+<p>现在的科技已经按路线分了：修缮路线、食物路线、取暖路线、大雾路线，共 9 项。有前置：例如「碑底滤芯」之后才能研究「屋里火塘」。卡片上写「↳ 需先研究：碑底滤芯」。</p>
+<p>你的想法：按路线分类，或者让玩家选按路线还是按知识多少排序；前置太麻烦，不如在前置那一栏放一个能展开的「研究了这个之后可以再研究这个」；药可以放食物栏，或者加医疗，但太复杂。</p>
+<p>建议：</p>
+<ul>
+<li><strong>默认按路线分成四组</strong>，每组一个小标题。加一个小切换：「按路线 / 按知识多少」。</li>
+<li><strong>前置改成「后续」：</strong> 不写「需先研究」。在每一项下面放一个可展开的小字：「研究后可接着研究：屋里火塘」。没解锁的项显示成灰色。</li>
+<li><strong>不加医疗分支。</strong> 生病靠第二节的照料（分食物或打气），不需要科技。</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 按路线分组＋一个排序切换；前置改成可展开的「后续」；不加医疗。</p>
+<h2>八、请你点头的清单</h2>
+<ol>
+<li>生存完成条件：冬末还有小球活着 ＝「灯火还在」；全员且健康 60 以上 ＝「冬末的生活」。不写「失败」，全灭叫「灯灭了」。</li>
+<li>生存危机：第 3 分钟寒流、第 5 分钟一个小球生病；一条传染规则；心情低会慢慢掉健康；治病只有照料（分食物或打气）。不要药、药材、疫苗。</li>
+<li>探索：听三件小事，三件听完就是完成。</li>
+<li>小东西：变成小事里的道具（B）。</li>
+<li>足迹画：回声足迹（A）。</li>
+<li>世界球：开场加一句「带着所有小球的状态」。</li>
+<li>科技树：按路线分组，前置改成「后续」，不加医疗。</li>
+</ol>
+<footer>第十五份规则提案 · 2026-12-04 05:15（新加坡时间）· 尚未按这份改游戏，也未开 PR。</footer>
+</main>
+</body>
+</html>
