@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 玩法提案（第七份 · 初步）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--warm:#d9772c;--line:#e6ddcc;
+  --low:#2b7a69;--mid:#c27820;--high:#b0443a;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.45em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4}
+h3{font-size:1.02em;margin:1.35em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.4em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h3{margin:.1em 0 .45em}
+.meta{display:flex;flex-wrap:wrap;gap:.4em;margin:.15em 0 .7em}
+.pill{display:inline-flex;align-items:center;font-size:.78em;font-weight:700;
+  padding:.15em .55em;border-radius:999px;background:#efe8d8;color:#4a4336}
+.pill.rec{background:#e1f3ec;color:var(--low)}
+.pill.low{background:#e8f4ee;color:#2b7a69}
+.pill.mid{background:#f3eed8;color:#8a6a1a}
+.pill.midhigh{background:#fbe9d2;color:#c27820}
+.pill.high{background:#f8e2df;color:#b0443a}
+.pill.hide{background:#eeeae2;color:#6a6458}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.05em;margin:.75em 0;
+  box-shadow:0 1px 0 #fff inset}
+.tier h3{margin:.1em 0 .45em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em;margin:1em 0}
+.pending{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em}
+.pending li{margin:.45em 0}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 先看的初步草案</div>
+  <h1>小球世界 · 玩法提案（第七份 · 初步）</h1>
+</header>
+
+<div class="lead">
+  <p>写于 2026-12-03 10:34（新加坡时间）。这是设计说明，还没有按这份改游戏，也没有开 PR。</p>
+  <p>上一份（第六份）还没交给你。你后来补了更清楚的想法：规则不要太复杂；一个周期控制在 15 到 20 分钟；简单结局要轻松、尽快，大约两到三分钟，五分钟不到，当作试玩；中等大约是简单的两倍；也可以有隐藏结局，比如雷霆大奶豆，可以抽象一点。你说你没法从零开始想，希望我先多给几个方向，你再来选。</p>
+  <p>这份就按这个来写。世界观还用得上，规则和一局怎么走，重新摊开给你看。请你看完告诉我：更想被推着走，还是自己选一个目的；以及下面三个方向里，更靠近哪一个。</p>
+</div>
+
+<h2>一、这个世界是怎么回事（先定住）</h2>
+<p>无论后面选哪个方向，这一段建议先共用。</p>
+<p>雾散开的地方，有一张小小的桌面世界。<br>
+一群小球住在这里，采果、盖房、过冬。<br>
+它们有自己的心情，也有自己的主意。<br>
+不管有没有人来看，这个村子都会自己过下去。</p>
+<p>中间那颗大一点的，是世界球。它就是你。<br>
+你不是站在外头发号施令的神，而是走进这张桌子、暂时借这颗球来走路、帮忙的客人。</p>
+<p>你来，是因为冬天要到了。<br>
+你伸出的手会改变这里。<br>
+只是改变的结果，未必正好是你原先想要的那样。</p>
+
+<h2>二、先要想清楚的一件事</h2>
+<p>做规则之前，有一个选择，会决定这一局像什么。</p>
+
+<div class="card">
+  <h3>方向一：推着走</h3>
+  <p>游戏一开始就告诉你：帮这个村子撑过冬天。画面上一直有一句主线、还剩多少时间、食物和巨碑怎么样。你跟着这条线走，结束时看村子过得如何。</p>
+  <p>感觉：不容易迷路，展场里也能很快明白自己该干什么。<br>
+  代价：可能像做任务，探索的余地小一点。</p>
+</div>
+
+<div class="card">
+  <h3>方向二：自己选一个目的</h3>
+  <p>教程之后，你先在村子里走一走、看一看。然后自己选这一趟要做什么，再去达成。比如：让大家都吃上饭；把图鉴揭开几格；把巨碑照顾好；或者只是陪它们走完这一阵。</p>
+  <p>感觉：更像你说的「自己探索，再选一个目的」，目的是你的，不是系统塞给你的。<br>
+  代价：如果选之前完全没提示，有的人可能又会回到「我到底来干什么」。</p>
+</div>
+
+<div class="card">
+  <div class="meta"><span class="pill rec">更建议先看这个</span></div>
+  <h3>方向三：两者合在一起</h3>
+  <p>有一句很软的共同目的：帮这个村子度过这一阵冬天。这句话只是把世界说明白，不把你按在任务栏上。同时，你再选一个自己更在意的方向，这一趟主要朝着它走。没有选的人，也不会迷路：最简单的结局仍然可以很快拿到。</p>
+  <p>感觉：既有底，又有自己的目的。第一次来的人能安心；愿意再玩的人，可以每次选不一样的事。</p>
+</div>
+
+<div class="note">你说过：自己探索、再选一个目的，可能会好一点。这个判断我赞成。只是完全放开、什么都不说，又容易回到教程结束后的那种空。所以我建议用方向三做底，方向二也可以，看你更想放多少自由度。方向一更稳、更展场，但可能不如你想要的那种「这是我选的目的」。</div>
+
+<p>下面三个「怎么做一局」的方案，就是把这件事落到规则上。</p>
+
+<h2>三、一局可以怎么做：三个方向</h2>
+<p>规则都保持简单。一个完整周期控制在 15 到 20 分钟，不要超过 20 分钟。时间到了就收束，不要变成没有尽头的沙盒。</p>
+<p>不论选哪一个方向，时长建议都用同一套，免得规则变碎：</p>
+<div class="facts">
+  <ul>
+    <li><strong>简单结局（试玩）：</strong>大约 2 到 3 分钟，最多不到 5 分钟。能尽早结束。几乎谁都能到，而且要让人觉得安心、圆满。到了以后，可以停，也可以留下来继续。</li>
+    <li><strong>中等结局：</strong>大约是简单的两倍，大约 5 到 10 分钟。</li>
+    <li><strong>中高、高结局：</strong>放在 15 到 20 分钟的完整周期里。高结局要明显更难，让人愿意再玩。</li>
+    <li><strong>隐藏结局：</strong>可选。更抽象，不必很写实。比如和雷霆大奶豆有关。不事先写在目标里。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>方向 A：共同过完一个冬天</h3>
+  <p>一局就是一趟 15 到 20 分钟的冬天。结局看村子过得怎么样：有没有吃的、巨碑暖不暖、灰重不重、有没有挺过天气。简单结局可以提前结束，当作一次短短的试玩。比如两三分钟后，只要还有小球在、你也来过，就可以看到「灯火还在」，安心离开；愿意的话，再留下来往上走。</p>
+  <p>适合：想先有一条清楚主线的人，也适合展场里很快换人。<br>
+  不太适合：如果最在意「目的是我自己选的」。</p>
+</div>
+
+<div class="card">
+  <h3>方向 B：先探索，再选自己的目的</h3>
+  <p>教程之后，先让你随便看看。两三分钟内，请你选这一趟的目的。例如：给大家备好食物；照顾巨碑；揭开图鉴；或者只是陪走这一阵。选项要少，三个到四个就够，每条一句话说清。选好以后，这一局就是去完成你选的那件事。</p>
+  <p>简单结局，仍然可以在 2 到 3 分钟里先到手：即使还没选，只要你来过、灯还亮着，试玩也可以结束。选了之后，中等大约 5 到 10 分钟能看到你这份目的的初步结果；完整的 15 到 20 分钟，再看能走到多高。</p>
+  <p>适合：更靠近你说的「自己选一个目的再去达成」。<br>
+  要注意：选项必须少而清楚，不然又会复杂。</p>
+</div>
+
+<div class="card">
+  <div class="meta"><span class="pill rec">推荐先看这个</span></div>
+  <h3>方向 C：软的共同目的 + 自己选的方向</h3>
+  <p>开局只有一句很软的话：</p>
+  <div class="note">「冬天要到了。你是客人。可以留下来，帮它们过这一阵。」</div>
+  <p>这不是一张任务单，只是世界观。同时，你可以选一个更在意的方向（和方向 B 一样，三四个选项）。不选也没关系。</p>
+  <p>评价分两层，但玩家眼前不必看两张表：村子本身过得怎样，决定你能走到四档里的哪一档；你选过的方向，会让更高的结局更有你的味道，也会写进结束页里。</p>
+  <p>简单结局仍然尽早可到，当作试玩。完整周期仍是 15 到 20 分钟。</p>
+  <p>适合：既不想迷路，又想要自己的目的。这也是我建议你先考虑的方向。最终仍由你选。</p>
+</div>
+
+<h2>四、四档可见结局，加一个可选的隐藏结局</h2>
+<p>四档都看得见，高低仍在。低的要轻松、心安；高的不要一次就轻易拿到。名字可以再改，先用下面这几个让你看意思。</p>
+
+<div class="tier">
+  <div class="meta"><span class="pill low">简单 / 试玩 · 2 到 3 分钟，不到 5 分钟</span></div>
+  <h3>1. 灯火还在</h3>
+  <p>条件很轻：你来过，至少还有小球在。不必优化，不必集齐图鉴，不必把巨碑照顾得很好。结束时要觉得：我来过，灯还亮着，这一趟有头有尾。这是试玩版的完成，必须像真正的完成，不是安慰奖。到了之后，可以停，也可以继续留下来。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill mid">中等 · 大约 5 到 10 分钟</span></div>
+  <h3>2. 家里有余温</h3>
+  <p>大约是简单结局的两倍时间。日子过得去：大家大体吃上了饭，也靠近过巨碑取暖。也许灰多一点，也许有人冻过一阵，但家里还有余温。需要你真的帮过忙，不能只是走一走。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill midhigh">中高 · 在 15 到 20 分钟的周期里</span></div>
+  <h3>3. 冬末的生活</h3>
+  <p>全员活到这一阵结束，灰没有压过村子，严寒也没有压过大家。要照看食物和巨碑的平衡，天气坏了也最好去修补。已经需要一点心思。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill high">高 · 同一周期里，但更难</span></div>
+  <h3>4. 被记住的冬天</h3>
+  <p>在「冬末的生活」之上，还要更稳：巨碑暖而不太脏，天灾后有修补，心情没有垮掉。足迹画里能看出你走过、做过；图鉴或知识上也留下一点点痕迹。第一次不必拿到。它负责「再来一次」。条件仍用现在已有的事，不要另做一套很碎的隐藏清单。</p>
+</div>
+
+<div class="tier">
+  <div class="meta"><span class="pill hide">可选隐藏 · 可以抽象</span></div>
+  <h3>雷霆大奶豆（或其他抽象结局）</h3>
+  <p>不必写进平常的目标里，也不必很写实。比如：某个奇怪的时候，雷霆大奶豆闯进这个冬天。你如果跟着它走，或用一种不太「正确」的方式和它相处，就走进一个更抽象的结局。这个结局可以怪，可以不像前面四档那么认真。它是给会再玩、会逛的人的惊喜，不是通关必修。现在先当作可选项。你要的话，再单独把这一段写细。</p>
+</div>
+
+<p>全员离世，仍不放进这四档里。那是偶尔的「没撑住」，语气要轻，可以再来一局。默认难度下，认真玩完这短短几分钟，大多数人应能进到「灯火还在」，而不是走到全灭。</p>
+<p>结束时，世界先停住。不要突然只弹出足迹画。简单结局的结束页可以更短：一句结局名、一句人话、足迹画、以及「留下」或「再玩 / 继续留下来」。中等以上的结束页，再多写一点村子怎样了、图鉴和知识、配上和本局结局相符的那句话。轻轻留一句「这个村子，还有别的过法」即可，不要把更高档的条件一次写满。</p>
+
+<h2>五、给玩家看的规则，保持这么短</h2>
+<p>不管选 A、B 还是 C，给玩家看的规则都不要变长。</p>
+<div class="facts">
+  <ul>
+    <li>你是世界球。小球自己会生活。你能帮忙，不能下命令。</li>
+    <li>食物用来吃饭。石材给巨碑换滤料，也能盖房。木料用来盖房、翻修、制样。</li>
+    <li>巨碑能取暖，但会落灰。</li>
+    <li>知识开局有 6 点，可点科技。图鉴大约十种组合，发现了再揭开。</li>
+    <li>天气可能变坏，雨停后可以修补。</li>
+    <li>只有你亲手走过的路，才会进足迹画。</li>
+    <li>你的帮忙不一定按你想的那样落地。</li>
+    <li>一个完整周期，15 到 20 分钟。简单的试玩结局，两三分钟就可以到。</li>
+  </ul>
+</div>
+<p>不必开局一次讲完。靠近巨碑、第一次投放、第一次变天时，用短提示带过即可。</p>
+
+<h2>六、已有的东西怎么轻轻接上去</h2>
+<p>不另做很重的新系统。</p>
+<ul>
+  <li><strong>食物、巨碑、天气：</strong>用来判断村子过得怎样，也让中高、高档有起伏。</li>
+  <li><strong>知识、科技、图鉴、投放：</strong>不是简单结局的门槛。它们让你选的个人方向更有着落，也让高档和再玩更有味道。</li>
+  <li><strong>足迹画：</strong>仍是这一趟的纪念品，配一句和本局结局相符的话。不要让它单独承担结局的意义。</li>
+</ul>
+
+<h2>还记着、先不做的</h2>
+<div class="pending">
+  <ul>
+    <li>养宠物等更后的想法，仍先保留，不放进核心规则。</li>
+    <li>雷霆大奶豆：如上面所说，先只作为可选隐藏结局的种子。</li>
+    <li>手上的东西会自己变、小小愿望等短循环，等大规则定了再看。</li>
+    <li>音效仍在等你的文件。</li>
+  </ul>
+</div>
+
+<h2>想请你选的三件事</h2>
+<p>这是初步提案，先求方向，不求一次定死所有细节。</p>
+<div class="facts">
+  <ol>
+    <li><strong>被推着走，还是自己选目的？</strong>还是用「软的共同目的 + 自己选一个方向」（方向三 / 方案 C）？</li>
+    <li><strong>一局用 A、B、C 哪一种来做？</strong>我建议先看 C。你更喜欢 B，也可以。</li>
+    <li><strong>时长这样分，是否合适？</strong>简单 2 到 3 分钟（不到 5 分钟），中等 5 到 10 分钟，完整周期 15 到 20 分钟。隐藏结局要不要先留一个位置给雷霆大奶豆？</li>
+  </ol>
+</div>
+
+<footer>
+  <p>你选完，我再把选中的那一套写成更具体的一页规则。仍然只在本地改，在你明确说「提交给队友」之前，不会推到队友的远端仓库，也不会开 PR。</p>
+</footer>
+</main>
+</body>
+</html>
