@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小球世界 · 规则提案（第十六份）</title>
+<style>
+:root{
+  --ink:#24302c;--muted:#5d6b66;--bg:#f4f0e5;--card:#fffdf8;
+  --accent:#2b7a69;--line:#e6ddcc;--soft:#eef5f1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 72px}
+header{margin-bottom:1.4em}
+.eyebrow{display:inline-block;font-size:.78em;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 .4em}
+h1{font-size:1.72em;line-height:1.28;margin:0 0 .45em;color:var(--ink)}
+.lead{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;
+  padding:.9em 1em;color:#35514a;margin:0 0 1.4em}
+.lead p{margin:.45em 0 0}.lead p:first-child{margin:0}
+h2{font-size:1.18em;margin:2.1em 0 .85em;padding:.55em .9em;background:var(--accent);color:#fff;
+  border-radius:12px;line-height:1.4}
+h3{font-size:1.02em;margin:1.35em 0 .5em;color:#1d5b4f}
+p,ul,ol{margin:.55em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.4em 0}
+strong{font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1em .95em;margin:.8em 0;
+  box-shadow:0 1px 0 #fff inset}
+.card h3{margin:.1em 0 .45em}
+.note{background:#fff7e8;border:1px solid #f0e0bf;border-radius:12px;padding:.8em 1em;color:#6a4b16;margin:1em 0}
+.cutkeep{display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin:.8em 0}
+.cutkeep .card{margin:0}
+.cut{border-color:#ead7d0}
+.keep{border-color:#cfe3da}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1em 1.1em 1em 1.2em;margin:.8em 0}
+.steps ol{margin:.2em 0;padding-left:1.2em}
+.now{color:var(--muted);font-size:.95em}
+footer{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);color:var(--muted);font-size:.92em}
+@media (max-width:480px){
+  body{font-size:15px}
+  main{padding:18px 14px 56px}
+  h1{font-size:1.42em}
+  h2{font-size:1.08em;padding:.5em .75em}
+  .cutkeep{grid-template-columns:1fr}
+}
+
+table{border-collapse:collapse;width:100%;margin:.8em 0;background:var(--card);font-size:.95em}
+th,td{border:1px solid var(--line);padding:.45em .7em;text-align:left;vertical-align:top}
+th{background:#efe8d8}
+blockquote{margin:.8em 0;padding:.7em 1em;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;color:#35514a}
+.rec{background:#e1f3ec;border-radius:10px;padding:.55em .85em;color:#1d5b4f}
+.sketch{margin:1em 0}
+.sketch svg{width:100%;height:auto;display:block}
+.story{margin-top:1.3em;padding-top:.4em;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">给 Tin 看的规则提案</div>
+  <h1>小球世界 · 规则提案（第十六份）</h1>
+</header>
+<p>给 Tin 看。接着第十五份，按你 t60u 的意见改。<br>写于 2026-12-04 21:44（新加坡时间）。这是设计说明，没有改游戏代码，没有开 PR，没有推 origin。</p>
+<p>对照的是第 14 轮代码（1844d87）。第 14 轮已经做了：顶栏「健康（全岛）」，点小箭头能展开心情、温暖、健康；生存是纯冬天 8 分钟，时间栏显示「冬天剩余 8:00 → 0:00」；建筑卡片上有「前往」；小东西捡到后会说明它是什么、在哪找到。</p>
+<p>每一节最后有一句「建议」，你说可以或不行就行。</p>
+<h2>一、界面：数值条放回去，但能收起</h2>
+<p>你说：单独放健康很怪；希望把数值条都放在那儿，但可以收起、再展开；「居民」加进去也行。</p>
+<p>第 14 轮现在的样子：顶栏只有一个「健康（全岛）」，小箭头展开后是三行字：心情、温暖、健康。生存模式的目标面板里没有数值条，只有一行「存粮 X 份」。</p>
+<p>建议改成：</p>
+<ul>
+<li>顶栏常驻只露一个总数：<strong>生命（全岛）</strong>。生存模式统一叫「生命」，你同意了。</li>
+<li>点开后是一个<strong>可收起的面板</strong>，里面是几条数值条：</li>
+</ul>
+<table><thead><tr><th>数值条</th><th>是什么</th></tr></thead><tbody>
+<tr><td>居民</td><td>还活着的小球 ÷ 全部小球</td></tr>
+<tr><td>心情</td><td>大家心情的平均</td></tr>
+<tr><td>温暖</td><td>大家暖不暖（不受冻的程度）</td></tr>
+<tr><td>健康</td><td>大家身体的平均（单个小球的生命）</td></tr>
+<tr><td>存粮</td><td>还剩多少份食物，写成「9 份」，不是百分比</td></tr>
+</tbody></table>
+<ul>
+<li>默认收起。想看再点开。</li>
+<li>两个模式用同一个面板，探索模式也一样，只是探索不强调存粮。</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 顶栏只露「生命（全岛）」，点开是可收起的面板，里面五条：居民、心情、温暖、健康、存粮。</p>
+<h2>二、结局：开局不告诉，结束后每个结局给一样东西</h2>
+<p>你说：开局不用写「冬末还有小球在就是灯火还在」，不用告诉他有几个结局。但每个结局要有不同的意义，比如一段结局动画，或者让足迹画按这个结局的规律变成一幅作品。</p>
+<p>建议：</p>
+<ul>
+<li><strong>开局说明只讲怎么玩</strong>：怎么走、怎么帮忙、冬天会越来越冷。不提结局名字，不提有几个结局。</li>
+<li>第 14 轮生存中途还会弹出「灯火还在：可以就此停下，也可以留下来继续」。<strong>这个中途弹窗也去掉。</strong> 结局只在冬末结算时出现。</li>
+<li>每个结局给两样东西：<strong>一段 6 到 8 秒的结局动画</strong>，和<strong>一幅按这个结局生成的足迹画</strong>（见第六节）。</li>
+</ul>
+<table><thead><tr><th>结局</th><th>条件（冬末结算时看）</th><th>结局动画</th><th>足迹画</th></tr></thead><tbody>
+<tr><td>冬末的生活</td><td>全员活到冬末，生命（全岛）60 以上</td><td>大家围在一起，灯很亮，暖色</td><td>暖、满、开花</td></tr>
+<tr><td>灯火还在</td><td>有小球活着，但没到上面那一档</td><td>一盏小灯还亮着，镜头慢慢拉远</td><td>暗、稀，只有终点一点暖光</td></tr>
+<tr><td>灯灭了</td><td>全部离世（不写「失败」）</td><td>最后一盏灯慢慢暗下去，雪落下来</td><td>冷、断</td></tr>
+<tr><td>探索结局：看见了他们的过往</td><td>本局抽中的三个小球的过往都看完</td><td>三段回忆的画面叠在一起</td><td>回忆的叠影</td></tr>
+</tbody></table>
+<p class="rec"><strong>建议：</strong> 开局和中途都不提结局；冬末结算才出现结局，每个结局配一段短动画和一幅专属足迹画。</p>
+<h2>三、生存模式：危机、传染、治病</h2>
+<h3>你提的三个问题</h3>
+<ol>
+<li>第 3 分钟寒流：不要用光圈或箭头直接带玩家去取暖。要把巨碑光圈和屋里的规则讲清楚，让玩家自己想到可以用。</li>
+<li>传染一局最多 3 个生病，一共 6 个小球，那坏结局就不可能了。</li>
+<li>「照料」用分食物来治病，玩家一开始不知道食物能加健康，很难懂。</li>
+</ol>
+<h3>先说现在代码里的情况</h3>
+<ul>
+<li>每个小球有健康。饿、冷、吸落灰会让它掉；健康到 0 就离世。</li>
+<li>第 14 轮已经让<strong>心情低于 35% 的小球，健康慢慢往下掉</strong>。顶栏「健康（全岛）」＝大家身体的平均 ×（0.7 ＋ 0.3 × 大家心情的平均）。</li>
+<li>屋里比屋外暖，巨碑光圈里暖，但巨碑会落灰。</li>
+<li>还没有寒流、没有传染、没有治病。</li>
+</ul>
+<h3>建议的生存规则（8 分钟）</h3>
+<p><strong>两次危机：</strong></p>
+<table><thead><tr><th>时间</th><th>危机</th><th>发生什么</th></tr></thead><tbody>
+<tr><td>第 3 分钟</td><td>寒流</td><td>屋外的小球更快变冷，头顶「好冷」。持续 40 秒。</td></tr>
+<tr><td>第 5 分钟</td><td>生病</td><td>随机一个小球生病，它的健康降到 25。世界日志：「XX 生病了。」</td></tr>
+</tbody></table>
+<p><strong>传染（去掉上限）：</strong></p>
+<ul>
+<li>生病的小球身边很近的地方，别的小球待满 15 秒，有一半机会被传染。</li>
+<li><strong>不再限制最多几个生病。</strong> 6 个都可能生病，所以坏结局是可能的。</li>
+</ul>
+<p><strong>生病怎么变坏：</strong></p>
+<ul>
+<li>生病的小球在冷的地方（屋外、不在光圈里），健康每分钟掉 12。从 25 开始，大约 2 分钟会离世。</li>
+<li>生病的小球在暖的地方（屋里或巨碑光圈里），不再掉，反而每分钟回 10。</li>
+</ul>
+<p><strong>治病只有一条路：让它暖和。</strong></p>
+<ul>
+<li>不用食物治病。治病和取暖是同一件事，玩家只要懂「暖和」，就懂怎么治病。</li>
+<li>生病的小球靠近你时，头顶气泡写「生病了 · 想暖和一点」。这句只说它想要什么，不说去哪里。</li>
+</ul>
+<p><strong>不画光圈、不画箭头指路。规则写在这些地方：</strong></p>
+<ul>
+<li>建筑卡片（已经有「前往」按钮的那一页）：</li>
+<ul>
+<li>团团屋：「屋里比外面暖。冷了、病了的小球，进屋会慢慢好。」</li>
+<li>供能巨碑：「地上那圈光是暖的。站进去会暖和，但会落灰。」</li>
+</ul>
+<li>寒流开始时，世界日志只写一句：「起风了，外面更冷。」</li>
+<li>第一次有小球进屋，世界日志写：「XX 进屋了，看起来暖和多了。」</li>
+<li>这些都是告诉玩家「这里有什么用」，不告诉他「你该这么做」。</li>
+</ul>
+<h3>数字小结</h3>
+<ul>
+<li>开局 6 个小球。</li>
+<li>第 3 分钟寒流 40 秒；第 5 分钟 1 个生病。</li>
+<li>传染：身边 15 秒，一半机会，没有上限。</li>
+<li>生病＋冷：每分钟 −12；生病＋暖：每分钟 +10。</li>
+<li>心情低于 35%：健康慢慢掉（第 14 轮已有）。</li>
+</ul>
+<h3>砍掉什么</h3>
+<ul>
+<li>食物治病、药、药材、合成、疫苗。</li>
+<li>「最多 3 个生病」的上限。</li>
+<li>指路的光圈和箭头。</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 治病＝让它暖和（进屋或进巨碑光圈）；传染不设上限；取暖规则写在建筑卡片和世界日志里，不画指路。</p>
+<h2>四、探索模式：看三个小球的过往</h2>
+<p>你的想法：六个小球各有自己的故事；世界球像一个局外人，去看它们真实发生过的经历；每局抽三个；小事要玩家主动促成，不是等它自己发生；在建筑那里触发，要和建筑的作用结合；触发时强制一段短动画，有动画有声音；提示用小气泡，比如「看看奶团的过往」「好像跟…有关」「看见地上闪光的地方就去看看」；目标面板改成列出抽中的三个故事、地点和提示；图鉴放已解锁和 ???；探索也要有结局；雨天那件去掉。</p>
+<h3>岛上的地点（代码里的真实清单，共 8 个）</h3>
+<p>团团屋、木工坊、菜圃、果树、矿脊、苔兽、供能巨碑、公仓。<br>（开局摆放：团团屋 1、木工坊 1、菜圃 1、果树 3、矿脊 2、苔兽 1、巨碑 1，公仓在岛中央。）</p>
+<p>六段过往用到了其中 7 个。<strong>苔兽</strong>暂时没有单独的过往；以后可以给桃桃那段加一小节：桃桃以前也照料过苔兽。</p>
+<h3>六个小球（代码里的名字和偏好）</h3>
+<p>奶团（木料）、小雾（石料）、桃桃（食物）、豆豆（研究）、灯芯（建造）、白芷（拜访）。</p>
+<h3>规则</h3>
+<ol>
+<li><strong>开局抽三个小球。</strong> 探索模式开始时，从六个里随机抽三个。目标面板写：</li>
+<ul>
+<li>「这一趟，去看看：奶团、桃桃、白芷的过往」</li>
+<li>每个名字下面 1 到 3 个地点和一句提示。</li>
+</ul>
+<li><strong>每段过往有 2 到 3 个小节。</strong> 每一小节都要玩家做一件事才触发，例如带去它想要的东西、把两个小球引到同一个地方。</li>
+<li><strong>触发时放一段 5 到 8 秒的短动画</strong>，这时不能操控世界球，可以点一下跳过。有声音（比如铃铛响）。动画里用回忆的色调，表示这是过去的事。</li>
+<li><strong>提示小气泡</strong>：在目标面板或角落放一个小气泡格，写「看看奶团的过往」「好像跟果树有关」「看见地上闪光的地方就去看看」。不画路线。</li>
+<li><strong>探索结局：</strong> 三个过往都看完 → 「看见了他们的过往」。没看完就离开，没有失败。</li>
+<li><strong>雨天那件小事去掉。</strong></li>
+</ol>
+<h3>六段过往（每段一行梗概，下面是小节）</h3>
+<p><strong>1. 奶团 · 果树下的铃铛</strong>（地点：果树）<br>梗概：以前冬天，奶团在果树下挂了一枚小铃铛，风一吹就响，它就知道同伴回来了。</p>
+<ul>
+<li>小节 1：奶团在果树附近，头上气泡「它好像在找什么，不如去问问」。走近按互动问它。</li>
+<li>小节 2：果树下地上闪光，那里有小铃铛（这时才出现小铃铛的样子）。捡起来。</li>
+<li>小节 3：在果树旁互动「挂上铃铛」。<strong>动画＋铃铛声</strong>：回忆里奶团挂铃铛，同伴从雪里回来。</li>
+<li>世界效果：果树上一直挂着小铃铛，之后偶尔轻轻响。</li>
+</ul>
+<p><strong>2. 小雾 · 矿脊的旧灯笼</strong>（地点：矿脊）<br>梗概：夜里，小雾在矿脊旁点过一盏旧灯笼，给晚归的小球照路。</p>
+<ul>
+<li>小节 1：小雾在矿脊边，气泡「它好像在找什么，不如去问问」。</li>
+<li>小节 2：小雾说想要一块石头垫在灯下。从矿脊取一份石料给它。</li>
+<li>小节 3：矿脊旁闪光处出现旧灯笼，点亮。<strong>动画＋灯光亮起的声音</strong>：回忆里小雾提灯等同伴。</li>
+<li>世界效果：矿脊旁留下一盏亮着的旧灯笼。</li>
+</ul>
+<p><strong>3. 桃桃 · 公仓和菜圃的一顿饭</strong>（地点：公仓、菜圃）<br>梗概：有一年收成不好，桃桃把公仓里最后几份食物分给大家，自己没吃。</p>
+<ul>
+<li>小节 1：从公仓拿一份食物。</li>
+<li>小节 2：把食物带给菜圃边的桃桃。</li>
+<li>小节 3：<strong>动画</strong>：回忆里桃桃把食物分给大家。</li>
+<li>世界效果：菜圃边多一个小篮子，里面有果子。</li>
+</ul>
+<p><strong>4. 豆豆 · 木工坊里的雾</strong>（地点：木工坊；前提：研究「雾灯」）<br>梗概：大雾的日子，豆豆在木工坊点了一盏灯，让大家找得到回来的路。</p>
+<ul>
+<li>前提：先研究科技「雾灯」（大雾里看得更远）。</li>
+<li>小节 1：研究后，目标面板出现提示「好像跟木工坊有关」。</li>
+<li>小节 2：去木工坊找豆豆。<strong>动画</strong>：雾退开一块，看见过去豆豆在木工坊点灯。台词：「曾经有人在这边替我们看着雾。现在我们自己也能点亮。」</li>
+<li>世界效果：木工坊门口多一盏小灯。</li>
+</ul>
+<p><strong>5. 灯芯 · 团团屋外的围巾</strong>（地点：团团屋）<br>梗概：灯芯亲手织过一条围巾，后来落在团团屋外的草里。</p>
+<ul>
+<li>小节 1：灯芯在团团屋外，气泡「它好像在找什么，不如去问问」。问它，它说想要一朵花。</li>
+<li>小节 2：摘一朵花送给灯芯。</li>
+<li>小节 3：团团屋外草地闪光处出现褪色的围巾，捡起来。<strong>动画</strong>：回忆里灯芯织围巾。</li>
+<li>世界效果：<strong>围巾围在世界球身上</strong>，本局一直戴着。</li>
+</ul>
+<p><strong>6. 白芷 · 巨碑脚下的石头小人</strong>（地点：矿脊、供能巨碑）<br>梗概：白芷在巨碑脚下堆了一个石头小人，想让巨碑有个伴。</p>
+<ul>
+<li>小节 1：白芷在巨碑旁，看起来喜欢石头。气泡「它好像在找什么，不如去问问」。</li>
+<li>小节 2：从矿脊搬一份石料，放到巨碑脚下。</li>
+<li>小节 3：<strong>动画</strong>：回忆里白芷一块一块堆石头。</li>
+<li>世界效果：<strong>石头小人出现在巨碑脚下</strong>。</li>
+</ul>
+<h3>玩家怎么主动促成（例子）</h3>
+<ul>
+<li>带去它想要的东西：石料、食物、花。</li>
+<li>把两个小球引到同一个地方：比如给两个小球各送一朵花，它们会跟着花走到同一棵果树下。（这是你举的例子，只放在一段过往里当一小节，不做新系统。）</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 探索模式＝开局抽三个小球的过往；每段 2 到 3 小节，都要玩家做事触发；触发放 5 到 8 秒短动画加声音；三个都看完就是探索结局。</p>
+<h2>五、小东西：前提、样子、收藏</h2>
+<p>你说：太容易找到，要加前提；找到后要有真的小图像；要有图鉴或背包；要有进度；要赋予意义；要对世界有实体影响（围巾围在世界球身上、铃铛挂在果树上、石头小人出现在巨碑下）。</p>
+<p>现状：探索开始时，四样小东西藏在四个地标旁，走近冒闪光，再走近就捡到。第 14 轮加了捡到后的说明，但地上仍然没有画出这个东西，也没有前提。</p>
+<p>建议：</p>
+<ul>
+<li><strong>小东西不再单独存在，就是第四节过往里的道具。</strong> 四样：小铃铛（奶团）、旧灯笼（小雾）、褪色的围巾（灯芯）、石头小人（白芷）。</li>
+<li><strong>前提：</strong> 要先完成那段过往前面的小节（问它、带它想要的东西），小东西才会出现。没完成前提，地上不闪光。</li>
+<li><strong>样子：</strong> 每样做一个小的图像或模型，地上看得见。</li>
+<li><strong>世界效果：</strong> 见第四节每段的「世界效果」。</li>
+<li><strong>图鉴 / 背包：</strong> 在图鉴里加一页「过往与小东西」：</li>
+<ul>
+<li>已解锁：显示小图像、名字、一句来历。</li>
+<li>本局抽中但还没解锁：显示 ???，下面一句提示。</li>
+<li>本局没抽中：显示 ???，「这一局没有抽中」。</li>
+<li>进度写成「过往 1 / 3」「小东西 1 / 4」。</li>
+</ul>
+</ul>
+<p class="rec"><strong>建议：</strong> 小东西变成过往里的道具，有前提、有样子、留在世界上，收进图鉴的「过往与小东西」页。</p>
+<h2>六、足迹画 → 每个结局一幅不同的生成艺术</h2>
+<p>你说：保留足迹和星图，底下再垫一层更发散的东西；每个结局用自己的规律和参数。</p>
+<p>三层，从下到上：</p>
+<ol>
+<li><strong>底层：结局底纹。</strong> 按结局换。</li>
+<li><strong>中层：星图。</strong> 停下来或做事的地方是点，点越大停得越久，按先后连线。</li>
+<li><strong>上层：足迹。</strong> 原来那条墨线，加上两侧的回声线。</li>
+</ol>
+<figure class="sketch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <radialGradient id="warm"><stop offset="0" stop-color="#f2c27a" stop-opacity=".55"/><stop offset="1" stop-color="#f2c27a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cold"><stop offset="0" stop-color="#6f86b8" stop-opacity=".45"/><stop offset="1" stop-color="#6f86b8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mem"><stop offset="0" stop-color="#c9a6d6" stop-opacity=".45"/><stop offset="1" stop-color="#c9a6d6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dim"><stop offset="0" stop-color="#e0a860" stop-opacity=".35"/><stop offset="1" stop-color="#e0a860" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- panels -->
+  <g>
+    <rect x="6" y="6" width="216" height="318" rx="12" fill="#f6f1e6" stroke="#e6ddcc"/>
+    <rect x="230" y="6" width="216" height="318" rx="12" fill="#f3efe4" stroke="#e6ddcc"/>
+    <rect x="454" y="6" width="216" height="318" rx="12" fill="#e9ebf1" stroke="#d9dbe4"/>
+    <rect x="678" y="6" width="216" height="318" rx="12" fill="#f5f0ea" stroke="#e6ddcc"/>
+  </g>
+  <g font-size="15" font-weight="700" fill="#24302c">
+    <text x="20" y="32">灯火还在</text>
+    <text x="244" y="32">冬末的生活</text>
+    <text x="468" y="32">灯灭了</text>
+    <text x="692" y="32">探索结局 · 过往</text>
+  </g>
+  <!-- bottom layers -->
+  <circle cx="170" cy="250" r="60" fill="url(#dim)"/>
+  <circle cx="338" cy="170" r="150" fill="url(#warm)"/>
+  <circle cx="338" cy="170" r="95" fill="none" stroke="#e0a860" stroke-opacity=".35" stroke-width="1.5"/>
+  <circle cx="338" cy="170" r="125" fill="none" stroke="#e0a860" stroke-opacity=".22" stroke-width="1.2"/>
+  <circle cx="560" cy="180" r="150" fill="url(#cold)"/>
+  <g fill="#ffffff" opacity=".55"><circle cx="480" cy="70" r="1.6"/><circle cx="640" cy="90" r="1.3"/><circle cx="600" cy="260" r="1.5"/><circle cx="500" cy="230" r="1.2"/></g>
+  <g fill="url(#mem)"><circle cx="740" cy="120" r="70"/><circle cx="830" cy="230" r="80"/><circle cx="760" cy="260" r="55"/></g>
+  <!-- echo strokes + main path per panel; offsets -->
+  <g fill="none" stroke-linecap="round">
+    <!-- 灯火还在: 2 echoes -->
+    <g transform="translate(0 0)">
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#b07a3a" stroke-opacity=".2" stroke-width="2.5" transform="translate(0 -12)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#b07a3a" stroke-opacity=".2" stroke-width="2.5" transform="translate(0 12)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#3a332a" stroke-width="4"/>
+    </g>
+    <!-- 冬末的生活: 5 echoes -->
+    <g transform="translate(224 0)">
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#c27820" stroke-opacity=".18" stroke-width="2.5" transform="translate(0 -36)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#d49a3a" stroke-opacity=".25" stroke-width="2.5" transform="translate(0 -18)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#8aa86a" stroke-opacity=".25" stroke-width="2.5" transform="translate(0 18)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#6e9f6a" stroke-opacity=".2" stroke-width="2.5" transform="translate(0 36)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#e0a860" stroke-opacity=".15" stroke-width="2.5" transform="translate(0 52)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#3a332a" stroke-width="4.5"/>
+    </g>
+    <!-- 灯灭了: echoes fade toward end (dashed) -->
+    <g transform="translate(448 0)">
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#53639a" stroke-opacity=".25" stroke-width="2.5" stroke-dasharray="40 14 18 30 6 60" transform="translate(0 -14)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#53639a" stroke-opacity=".25" stroke-width="2.5" stroke-dasharray="30 20 10 40 4 80" transform="translate(0 14)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#2f3448" stroke-opacity=".8" stroke-width="3.5" stroke-dasharray="200 0 0 0"/>
+    </g>
+    <!-- explore: memory echoes offset sideways -->
+    <g transform="translate(672 0)">
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#9a7fb0" stroke-opacity=".28" stroke-width="2.5" transform="translate(-10 -10)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#c9a6d6" stroke-opacity=".35" stroke-width="2.5" transform="translate(10 10)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#b59ac4" stroke-opacity=".2" stroke-width="2.5" transform="translate(20 20)"/>
+      <path d="M30 250 C 60 190, 90 270, 120 210 S 180 160, 205 190" stroke="#3a332a" stroke-width="4"/>
+    </g>
+  </g>
+  <!-- star-map nodes -->
+  <g fill="#3a332a">
+    <circle cx="78" cy="222" r="3.5"/><circle cx="160" cy="190" r="4.5"/>
+    <circle cx="302" cy="222" r="4"/><circle cx="384" cy="190" r="6"/>
+    <circle cx="526" cy="222" r="3"/><circle cx="608" cy="190" r="3"/>
+    <circle cx="750" cy="222" r="4.5"/><circle cx="832" cy="190" r="5.5"/>
+  </g>
+  <g fill="none" stroke="#e9799f" stroke-width="1.6"><circle cx="384" cy="190" r="11"/></g>
+  <g fill="none" stroke="#9a7fb0" stroke-width="1.6"><circle cx="750" cy="222" r="9"/><circle cx="832" cy="190" r="11"/></g>
+  <!-- captions -->
+  <g font-size="11.5" fill="#5d6b66">
+    <text x="20" y="296">底层：终点一盏小暖光</text>
+    <text x="20" y="312">回声 2 条 · 星点少</text>
+    <text x="244" y="296">底层：暖光晕＋同心圆</text>
+    <text x="244" y="312">回声 5 条 · 星点开花</text>
+    <text x="468" y="296">底层：冷蓝灰＋细雪点</text>
+    <text x="468" y="312">回声越往后越断 · 星点暗</text>
+    <text x="692" y="296">底层：每段过往一团淡彩雾</text>
+    <text x="692" y="312">回声错位叠影 · 故事星点</text>
+  </g>
+</svg>
+</figure>
+<table><thead><tr><th>结局</th><th>底层</th><th>回声线</th><th>星点</th></tr></thead><tbody>
+<tr><td>灯火还在</td><td>终点一盏小暖光，其余留白</td><td>2 条，偏暗赭</td><td>少、小</td></tr>
+<tr><td>冬末的生活</td><td>暖色光晕，从中间扩散出几圈同心圆</td><td>5 条，暖橙和草绿</td><td>多，做事的地方开花</td></tr>
+<tr><td>灯灭了</td><td>冷蓝灰，撒细雪点</td><td>越往后越断</td><td>暗、小</td></tr>
+<tr><td>探索结局：看见了他们的过往</td><td>每段看过的过往一团淡彩雾</td><td>错位叠影，像旧照片</td><td>每个故事地点一个圈</td></tr>
+</tbody></table>
+<p>同一条路、同一个结局，每次画出来一样（用足迹自己的种子）。</p>
+<p class="rec"><strong>建议：</strong> 三层：结局底纹在最底下，中间星图，上面足迹和回声线；四个结局各一套参数。</p>
+<h2>七、科技树和故事的关系</h2>
+<p>你说：科技树可以和小事库结合，比如某个小事的前提是研究某个科技，像雾灯能看得更清，引出「曾经谁在这边替我们…」。你担心生存模式难办。</p>
+<p>建议：</p>
+<ul>
+<li><strong>只有探索模式</strong>用科技当前提。目前只有一段：豆豆 · 木工坊里的雾，前提是研究「雾灯」。</li>
+<li><strong>生存模式不受影响。</strong> 生存里研究雾灯，只保留原来的效果（大雾里看得更远），不会触发故事。</li>
+<li>科技树本身不再加新分支。</li>
+</ul>
+<p class="rec"><strong>建议：</strong> 科技只在探索模式里当一段过往的前提；生存模式里科技效果不变。</p>
+<h2>八、世界球是什么</h2>
+<p>你同意第十五份第六节：世界球是所有小球状态的综合体。代码里世界球的心情和精力已经是大家的平均。开场加一句：</p>
+<blockquote>「世界球身上，带着所有小球的状态。<br>大家过得好，它就轻快；大家生病、难过，它也跟着沉下去。」</blockquote>
+<p class="rec"><strong>建议：</strong> 照第十五份，加这句开场。</p>
+<h2>九、为了不复杂，砍掉的东西</h2>
+<ul>
+<li>开局和中途的结局提示、中途「要不要停下」的弹窗。</li>
+<li>食物治病、药、药材、合成、疫苗。</li>
+<li>传染上限。</li>
+<li>指路光圈和箭头。</li>
+<li>雨天小事。</li>
+<li>小东西作为单独的收集。</li>
+<li>医疗科技分支。</li>
+</ul>
+<h2>十、请你点头的清单</h2>
+<ol>
+<li>界面：顶栏只露「生命（全岛）」，点开是可收起面板，五条：居民、心情、温暖、健康、存粮。</li>
+<li>结局：开局和中途不提；冬末结算出现；每个结局一段短动画＋一幅专属足迹画。</li>
+<li>生存：第 3 分钟寒流、第 5 分钟一个生病；传染无上限；治病＝让它暖和；规则写在建筑卡片和日志里，不指路。</li>
+<li>探索：开局抽三个小球的过往；玩家做事触发；短动画加声音；三个看完是探索结局。</li>
+<li>小东西：变成过往道具，有前提、有样子、留在世界上，收进图鉴。</li>
+<li>足迹画：底层结局底纹＋星图＋足迹回声线。</li>
+<li>科技：只在探索里当豆豆那段的前提；生存不变。</li>
+<li>世界球：开场加一句。</li>
+</ol>
+<footer>第十六份规则提案 · 2026-12-04 21:44（新加坡时间）· 尚未按这份改游戏，也未开 PR。</footer>
+</main>
+</body>
+</html>
