@@ -305,6 +305,18 @@
 
 **说明：** 补丁包有 6 个源码文件、2 个测试文件和 `AI usage declaration.md`，**没有规则提案、没有 README**；play 包原本也没有 `预览.html`，这里的预览页是归档时补的，并注明了这一点。两个 zip 均通过完整性检查；`试玩.html` / `新手教程.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功；本机 Node v22.23.2 下 round24 4/4、全量 186/186 通过。原作者声明写的是 44 项核心测试通过，测试范围不同。无头浏览器核对：中文切 English 后开局标题、6 个故事名和模式说明变英文；旅程中速度 / 布展隐藏、「↺ 重玩 / 教程」生效、指南弹窗可滚动；大雾紧急事件仍显示 90 秒、雾浓度 1.08，超时后事件清除。英文切换下「暂停」「投放」两个按钮会被界面刷新覆盖回中文；归档保持补丁原样，没有改代码。v25 没有合并 v21–v24 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`。
 
+## 第 26 轮（v26）：全量英文本地化尝试 + 突发事件结局印记；恢复世界球原始斜戴头带
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-08（新加坡时间） |
+| 基础 | 补丁 AI 声明写第 20 轮提交 `bd3b019`；与 v25 补丁逐文件比较，实际是接在 v25 上继续改：4 个源码文件共 +297 / −66 行（`colony.mjs` +179/−5、`console.js` +94/−40、`diorama.js` +10/−6、`welcome.js` +14/−15），`quest-rules.mjs`、`console.css` 和 round23 / round24 测试完全相同；新增 `round26.test.mjs`（4 项）。没有合并 v21。 |
+| 这一轮改了什么 | `colony.mjs` 新增 `tr()` 翻译层与逐句英文字典（故事、信物、目标、结局、天数/倒计时、突发事件、日志短语），`console.js` 的 `setText` / `element` 统一走 `tr()`，`diorama.js` 的气泡与悬浮名字牌通过 `globalThis.UCUG_TR` 翻译；开局标题改为 Living World，六个名字改为 Mochi / Misty / Peachy / Pip / Wick / Sage，六段故事标题重写。玩法指南与投放图例改为整段中英双语，并新增「危机印记」说明。突发事件新增 `emergenciesFailed` 记录：超时后结局追加「雾中迷途」「余寒未散」「灰尘的印记」「破损的屋檐」「干裂的菜地」，全部化解则为「岛屿守护者」。世界球腰带恢复原版斜戴头带（`y=0.02`、`rotation.x=1.23`、`rotation.z=.35`）。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v26/src/`](v26/src/) |
+| 本文件夹里的文件 | [试玩.html](v26/试玩.html)、[新手教程.html](v26/新手教程.html)、[预览.html](v26/预览.html)，两个入口共用的 [`files/`](v26/files/)，以及补丁源码 [`src/`](v26/src/)（含 `AI usage declaration.md`） |
+
+**说明：** 补丁包有 6 个源码文件、3 个测试文件和 `AI usage declaration.md`，**没有规则提案、没有 README**；play 包原本也没有 `预览.html`，这里的预览页是归档时补的，并注明了这一点。两个 zip 均通过完整性检查；`试玩.html` / `新手教程.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功；本机 Node v22.23.2 下 round23 / round24 / round26 共 14 项通过，全量 190/190 通过。原作者声明写「全量地道英文版」并称 48 项核心测试通过，测试范围不同。无头浏览器核对：开局切 English 后标题 Living World、开始按钮 Start Exploring、6 个名字为 Mochi / Misty / Peachy / Pip / Wick / Sage；旅程中 Trail Art / Guide / Restart 为英文，速度与布展隐藏；大雾突发事件显示 89s left、雾浓度 1.08，超时后事件清除、`emergenciesFailed` 记录 `fog`。但英文模式仍有明显中英混排：主界面「暂停」「音效」「投放 · 图鉴」、世界日志标题与「探索开始…」、表情面板、部分目标气泡（如「Mochi · Fruit Tree下的铃铛」「Mochi仰着头看 Fruit Tree的矮枝 · Press 1 (Smile)」）仍是中文；round26 测试只校验了部分字符串，不代表界面已全部英文化。归档保持补丁原样，没有改代码。v26 没有合并 v21–v25 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
