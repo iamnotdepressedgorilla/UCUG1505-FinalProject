@@ -317,6 +317,18 @@
 
 **说明：** 补丁包有 6 个源码文件、3 个测试文件和 `AI usage declaration.md`，**没有规则提案、没有 README**；play 包原本也没有 `预览.html`，这里的预览页是归档时补的，并注明了这一点。两个 zip 均通过完整性检查；`试玩.html` / `新手教程.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功；本机 Node v22.23.2 下 round23 / round24 / round26 共 14 项通过，全量 190/190 通过。原作者声明写「全量地道英文版」并称 48 项核心测试通过，测试范围不同。无头浏览器核对：开局切 English 后标题 Living World、开始按钮 Start Exploring、6 个名字为 Mochi / Misty / Peachy / Pip / Wick / Sage；旅程中 Trail Art / Guide / Restart 为英文，速度与布展隐藏；大雾突发事件显示 89s left、雾浓度 1.08，超时后事件清除、`emergenciesFailed` 记录 `fog`。但英文模式仍有明显中英混排：主界面「暂停」「音效」「投放 · 图鉴」、世界日志标题与「探索开始…」、表情面板、部分目标气泡（如「Mochi · Fruit Tree下的铃铛」「Mochi仰着头看 Fruit Tree的矮枝 · Press 1 (Smile)」）仍是中文；round26 测试只校验了部分字符串，不代表界面已全部英文化。归档保持补丁原样，没有改代码。v26 没有合并 v21–v25 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`。
 
+## 第 27 轮（v27）：全界面零中文泄漏审计 + 统一双语足迹画；隐藏音效按钮
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-08（新加坡时间） |
+| 基础 | 补丁 AI 声明写第 20 轮提交 `bd3b019`；与 v26 补丁逐文件比较，实际是接在 v26 上继续改：新增 `lenses.js`、`trail-art.js`、`round27.test.mjs`，5 个源码文件共 +182 / −100 行（`colony.mjs` +106/−71、`console.js` +52/−7、`trail-art.js` +22/−20、`lenses.js` +1/−1、`welcome.js` +1/−1）；`console.css`、`quest-rules.mjs`、`diorama.js` 和 round23 / round24 / round26 测试逐字节相同。没有合并 v21。 |
+| 这一轮改了什么 | `colony.mjs` 扩充 `tr()` 词典：拿食物、冷却倒计时、采花颜色、修补、线索关键词、导航提示、状态气泡、世界日志、雾灯功能说明与紧急事件标题，并清理翻译后残留的全角标点；`amber prompts` 改为 `orange markers`。`console.js` 的 `applyLang()` 增加底部操控栏、键盘提示行、表情坞、取消前往、世界日志、暂停遮罩、投放面板、成就卡与结局画面的翻译，并隐藏音效按钮（`refs.sound.hidden = true`）。`lenses.js` 接入 `globalThis.UCUG_TR`，翻译 3D 投影的头顶气泡。`trail-art.js` 把局内与结局的足迹画统一为结局级水彩与回声线画风，画布全部文字改双语（World Orb Trail、Start / End、统计行、图例、LW 印章、No trail yet），留档 key 加入结局与语言，日期按语言本地化。新增 `round27.test.mjs`（2 项）。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v27/src/`](v27/src/) |
+| 本文件夹里的文件 | [试玩.html](v27/试玩.html)、[新手教程.html](v27/新手教程.html)、[预览.html](v27/预览.html)，两个入口共用的 [`files/`](v27/files/)，以及补丁源码 [`src/`](v27/src/)（含 `AI usage declaration.md`） |
+
+**说明：** 补丁包有 8 个源码文件、4 个测试文件和 `AI usage declaration.md`，共 930,081 B，**没有规则提案、没有 README**；play 包 15 个文件共 2,428,083 B，原本也没有 `预览.html`，这里的预览页是归档时补的，并注明了这一点。两个 zip 均通过 `unzip -t` 完整性检查；`试玩.html` / `新手教程.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功，产出 `living-world.html` 9,104,208 B；本机 Node v22.23.2 下 round23 / round24 / round26 / round27 共 16 项通过，全量 192/192 通过。无头浏览器核对：英文开局卡为 Living World / Start Exploring / Pick 3 Stories ›；世界日志标题 World Log；表情坞 Emotes · Interact nearby；指南 Guide / Buildings & Landmarks；足迹画 My Trail Art / World Orb Trail / No trail yet，画布日期与图例为英文；音效按钮隐藏；大雾突发事件显示 89s left、雾浓度 1.08，超时后事件清除、`emergenciesFailed` 记录 `fog`。但英文模式仍有明显中文与混排：顶栏「⏸ 暂停」「📦 投放 · 图鉴 0/10」，开局 HUD 的「速度」「建造与经营」「展示屏」，目标气泡「Mochi仰着头看 Fruit Tree的矮枝 · Press 1 (Smile)」与任务条目「Mochi · Fruit Tree下的铃铛 0/2」，开局提示「探索开始：… Go to 听你选的三 小 球 的 故事…」，左下「World Orb自主活动…」「抚摸」「第一人称 C 正视 L 锁定」，帮助浮层「小提示 / 我的足迹画 / 知道了」与知识气泡，新手教程页整页仍是中文；`round27` 的零泄漏检查只针对 `tr()` 样例和故事字段，不代表整个界面零中文。相对 v26，play 包只有 `rules.js`、`ui.js`、`world3d.js` 三个文件变化（共 +4,168 B），构建产物大 12,208 B。归档保持补丁原样，没有改代码。v27 没有合并 v21–v26 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
