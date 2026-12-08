@@ -329,6 +329,18 @@
 
 **说明：** 补丁包有 8 个源码文件、4 个测试文件和 `AI usage declaration.md`，共 930,081 B，**没有规则提案、没有 README**；play 包 15 个文件共 2,428,083 B，原本也没有 `预览.html`，这里的预览页是归档时补的，并注明了这一点。两个 zip 均通过 `unzip -t` 完整性检查；`试玩.html` / `新手教程.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功，产出 `living-world.html` 9,104,208 B；本机 Node v22.23.2 下 round23 / round24 / round26 / round27 共 16 项通过，全量 192/192 通过。无头浏览器核对：英文开局卡为 Living World / Start Exploring / Pick 3 Stories ›；世界日志标题 World Log；表情坞 Emotes · Interact nearby；指南 Guide / Buildings & Landmarks；足迹画 My Trail Art / World Orb Trail / No trail yet，画布日期与图例为英文；音效按钮隐藏；大雾突发事件显示 89s left、雾浓度 1.08，超时后事件清除、`emergenciesFailed` 记录 `fog`。但英文模式仍有明显中文与混排：顶栏「⏸ 暂停」「📦 投放 · 图鉴 0/10」，开局 HUD 的「速度」「建造与经营」「展示屏」，目标气泡「Mochi仰着头看 Fruit Tree的矮枝 · Press 1 (Smile)」与任务条目「Mochi · Fruit Tree下的铃铛 0/2」，开局提示「探索开始：… Go to 听你选的三 小 球 的 故事…」，左下「World Orb自主活动…」「抚摸」「第一人称 C 正视 L 锁定」，帮助浮层「小提示 / 我的足迹画 / 知道了」与知识气泡，新手教程页整页仍是中文；`round27` 的零泄漏检查只针对 `tr()` 样例和故事字段，不代表整个界面零中文。相对 v26，play 包只有 `rules.js`、`ui.js`、`world3d.js` 三个文件变化（共 +4,168 B），构建产物大 12,208 B。归档保持补丁原样，没有改代码。v27 没有合并 v21–v26 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
 
+## 第 28 轮（v28）：英文零中文清扫 + 紧急事件不再被居民自动解决；投放去图鉴计数与动画结局预览室
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-08（新加坡时间） |
+| 基础 | 补丁 AI 声明写第 20 轮提交 `bd3b019`；与 v27 补丁逐文件比较，实际是接在 v27 上继续改：`colony.mjs` +146/−7、`console.js` +55/−5、`diorama.js` +12/−11，3 个源码文件共 +213 / −23 行；`console.css`、`lenses.js`、`quest-rules.mjs`、`trail-art.js`、`welcome.js` 和 round23 / round24 / round26 / round27 测试共 9 个文件逐字节相同；新增 `round28.test.mjs`（5 项）。没有合并 v21。 |
+| 这一轮改了什么 | `colony.mjs` 扩充 `tr()` 精确词条（暂停、抚摸、第一 / 第三人称、正脸 / 背后、锁定 / 解锁、全部信物名、世界日志），并加入严格 CJK 清理器；新增 `previewMemory` / `previewEnding` / `previewReset` 预览命令；在 `chooseJob()` 里锁定寒流、落灰生病、大雾三种紧急事件的目标居民，不让它自己走回屋，寒流还会吹灭已经点亮的巨碑。`console.js` 在英文模式用 `MutationObserver` 持续清扫 DOM 里的中文，去掉投放按钮的「· 图鉴 X/Y」，并无条件隐藏投放抽屉里的图鉴块。`diorama.js` 为每个居民克隆不透明材质，永久关闭半透明雾精灵替换。play 包新增作者提供的 `预览室-故事动画与结局.html`，底部预览条可回放 6 段 3D 回忆、5 个紧急事件、4 种结局，并支持中英切换。补丁声明写编译了 `中英双语总汇-故事动画-紧急事件-结局.md`，但两个 zip 里都没有这个文件。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v28/src/`](v28/src/) |
+| 本文件夹里的文件 | [试玩.html](v28/试玩.html)、[新手教程.html](v28/新手教程.html)、[预览.html](v28/预览.html)、[预览室-故事动画与结局.html](v28/预览室-故事动画与结局.html)，两个入口共用的 [`files/`](v28/files/)，以及补丁源码 [`src/`](v28/src/)（含 `AI usage declaration.md`） |
+
+**说明：** 补丁包 15 个文件（13 个源码 / 测试 + play 预览室 + `AI usage declaration.md`），共 957,123 B，**没有规则提案、没有 README**，声明里提到的 `中英双语总汇-故事动画-紧急事件-结局.md` 也不在包内；play 包 16 个文件共 2,440,366 B，自带作者提供的 `预览室-故事动画与结局.html`，但 `预览.html` 仍是归档时补的，并注明了这一点。两个 zip 均通过 `unzip -t` 完整性检查，31 个包内文件与源包逐字节一致（SHA-256），加预览页共 32 个文件。`试玩.html` / `新手教程.html` / `预览室-故事动画与结局.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功，产出 `living-world.html` 9,123,672 B（比 v27 大 19,464 B）；本机 Node v22.23.2 下 round28 5/5 通过，全量 37 个测试文件 197/197 通过（v27 为 192 项）。无头浏览器核对：英文开局卡为 Living World / Start Exploring / Pick 3 Stories ›，投放按钮只剩 📦 Drop，「· 图鉴 X/Y」已去掉；但英文模式有大量错译：顶栏速度一栏 6 个按钮、建造与经营、展示屏、语言切换的「中文」、详情按钮、结局选择、展开 / 收起等 13 处以上都显示成 `Living World`，属于未命中词条时回退成标题占位，虽然不再出现中文但语义错误；`round28` 的零中文检查只覆盖 `tr()` 样例和故事字段，不代表整个界面翻译正确。预览室点击「奶团」会进入「很久以前……奶团 · 果树下的铃铛」3D 过场。相对 v27，play 包只有 `rules.js`（+5,364 B）、`ui.js`（+884 B）、`world3d.js`（+52 B）三个文件变化，其余 10 个文件和两个入口 HTML 相同。归档保持补丁原样，没有改代码。v28 没有合并 v21–v27 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
