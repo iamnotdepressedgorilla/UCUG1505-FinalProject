@@ -341,6 +341,18 @@
 
 **说明：** 补丁包 15 个文件（13 个源码 / 测试 + play 预览室 + `AI usage declaration.md`），共 957,123 B，**没有规则提案、没有 README**，声明里提到的 `中英双语总汇-故事动画-紧急事件-结局.md` 也不在包内；play 包 16 个文件共 2,440,366 B，自带作者提供的 `预览室-故事动画与结局.html`，但 `预览.html` 仍是归档时补的，并注明了这一点。两个 zip 均通过 `unzip -t` 完整性检查，31 个包内文件与源包逐字节一致（SHA-256），加预览页共 32 个文件。`试玩.html` / `新手教程.html` / `预览室-故事动画与结局.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9。把补丁覆盖到 v20 `bd3b019` 后构建成功，产出 `living-world.html` 9,123,672 B（比 v27 大 19,464 B）；本机 Node v22.23.2 下 round28 5/5 通过，全量 37 个测试文件 197/197 通过（v27 为 192 项）。无头浏览器核对：英文开局卡为 Living World / Start Exploring / Pick 3 Stories ›，投放按钮只剩 📦 Drop，「· 图鉴 X/Y」已去掉；但英文模式有大量错译：顶栏速度一栏 6 个按钮、建造与经营、展示屏、语言切换的「中文」、详情按钮、结局选择、展开 / 收起等 13 处以上都显示成 `Living World`，属于未命中词条时回退成标题占位，虽然不再出现中文但语义错误；`round28` 的零中文检查只覆盖 `tr()` 样例和故事字段，不代表整个界面翻译正确。预览室点击「奶团」会进入「很久以前……奶团 · 果树下的铃铛」3D 过场。相对 v27，play 包只有 `rules.js`（+5,364 B）、`ui.js`（+884 B）、`world3d.js`（+52 B）三个文件变化，其余 10 个文件和两个入口 HTML 相同。归档保持补丁原样，没有改代码。v28 没有合并 v21–v27 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
 
+## 第 29 轮（v29）：3D 回忆布景修正 + 可视化结局卡与英文 2D 结局电影；英文文案继续润色
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-08（新加坡时间） |
+| 基础 | 补丁 AI 声明写第 20 轮提交 `bd3b019`；与 v28 补丁逐文件比较，实际是接在 v28 上继续改：`colony.mjs` +30/−11、`console.css` +11/−0、`console.js` +99/−21、`diorama.js` +53/−7，4 个文件共 +193 / −39 行；`lenses.js`、`quest-rules.mjs`、`trail-art.js`、`welcome.js` 和 round23 / round24 / round26 / round27 / round28 测试共 9 个文件逐字节相同；新增 `round29.test.mjs`（3 项）。没有合并 v21。 |
+| 这一轮改了什么 | `diorama.js` 新增 `cleanMistTex()`，用平滑径向渐变雾团替换豆豆回忆里的噪点雾面，不再盖住 Pip 的脸；灯芯 Beat 1 改为戴布帽的同伴小球送花；白芷回忆改用完整的 `oldMonolith()` 建筑道具（阶梯基座、四棱石柱、扶壁、发光青绿核心与导能槽）。`console.js` / `console.css` 把 2D 结局电影相框标题走 `tr()`，英文结局显示英文角色与故事名；「过客」结局重做为暖金黄昏、蜿蜒小路、渐隐足迹与平滑滑行离开；`journeyEnding()` 结构化为 `mainDesc` + `epilogueCards`，结局界面显示 Stories Heard 图标胶囊与可视化后记徽章（`🛡️ Island Guardian`、`🏚️ Scarred Roof`、`🥀 Parched Soil` 等）。`colony.mjs` 润色奶团回忆字幕、Partial 结局与雾 / 干旱紧急任务的英文，并调整 `A Memory`、`Grab Food` 等 UI 标签。新增 `round29.test.mjs`（3 项）。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v29/src/`](v29/src/) |
+| 本文件夹里的文件 | [试玩.html](v29/试玩.html)、[新手教程.html](v29/新手教程.html)、[预览.html](v29/预览.html)、[预览室-故事动画与结局.html](v29/预览室-故事动画与结局.html)，两个入口共用的 [`files/`](v29/files/)，以及补丁源码 [`src/`](v29/src/)（含 `AI usage declaration.md`） |
+
+**说明：** 补丁包 16 个文件（14 个源码 / 测试 + play 预览室 + `AI usage declaration.md`），共 972,223 B，**没有规则提案、没有 README**，也没有 v28 声明里提到的 `中英双语总汇-故事动画-紧急事件-结局.md`；play 包 16 个文件共 2,445,252 B，自带作者提供的 `预览室-故事动画与结局.html`，但 `预览.html` 仍是归档时补的，并注明了这一点。两个 zip 均通过 `unzip -t` 完整性检查，32 个包内文件与源包逐字节一致（SHA-256），加预览页共 33 个文件。`试玩.html` / `新手教程.html` / `预览室-故事动画与结局.html` 可直接用 `file://` 打开（0 页面错误、0 控制台错误），新手教程进入 1/9；预览室先点「跳过新手教程」后四种结局都能正常显示，若教程卡还开着就点结局，会抛 `Cannot read properties of undefined (reading 'name')` 并被教程卡遮住。把补丁覆盖到 v20 `bd3b019` 后构建成功，产出 `living-world.html` 9,137,509 B（比 v28 大 13,837 B）；本机 Node v22.23.2 下 round29 3/3 通过，全量 38 个测试文件 200/200 通过（v28 为 197 项）。无头浏览器核对：英文开局卡仍为 Living World / Start Exploring / Pick 3 Stories ›；2D 结局电影相框标题在中文下为「奶团 · 果树下的铃铛」等，结尾正文出现 Stories Heard 与「破损的屋檐」「干裂的菜地」后记徽章；白芷回忆里能看到新的完整巨碑道具。但英文模式仍有与 v28 相同的占位错译：顶栏速度一栏 6 个按钮、建造与经营、展示屏、语言切换的「中文」、详情、结局选择、展开 / 收起等 13 处以上显示成 `Living World`，虽然不再出现中文但语义错误；`round29` 的英文测试只检查抽样的文案与结构标记，不代表整个界面翻译正确。相对 v28，play 包 `game.css` +977 B、`rules.js` +848 B、`ui.js` +2,060 B、`world3d.js` +996 B，预览室标题加 v29（+5 B），其余 9 个文件与两个入口 HTML 均相同。归档保持补丁原样，没有改代码。v29 没有合并 v21–v28 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
