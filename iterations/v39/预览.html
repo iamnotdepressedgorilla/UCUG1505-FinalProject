@@ -116,7 +116,7 @@ code{background:#e9e0c9;color:#2c3a31;padding:.05em .35em;border-radius:5px}
 
 <h2>归档与验证</h2>
 <ul>
-<li>归档的是 v39 <b>(3) 包</b>：patch 7 个文件 921,217 B + play 16 个文件 2,680,977 B，合计 23 个包内条目 3,602,194 B，与源包逐字节一致（SHA-256）；<code>预览.html</code> 是归档时补的，并在此注明。两个 zip 均通过 <code>unzip -t</code> 完整性检查。</li>
+<li>归档的是 v39 <b>(3) 包</b>：patch 7 个文件 921,217 B + play 16 个文件 2,680,977 B，合计 23 个包内条目 3,602,194 B，与解压后的源包逐字节一致（SHA-256）；本轮未保留 zip，未重跑 <code>unzip -t</code>。<code>预览.html</code> 是归档时补的，并在此注明。</li>
 <li>把 (3) 覆盖到原 v39 源码后构建成功，产出 <code>living-world.html</code> 9,525,605 B；全量 200 个测试 193/200（46.85 秒）。</li>
 <li>按作者最新说明跳过 (2) 包，未单独归档；本页列出 (3) 相对 (2) 的 3 个文件差异。已归档的 (1) 历史仍保留在 git 历史中。</li>
 <li><b>没有规则提案、没有 README、没有新增测试文件</b>，也没有此前声明里提到的 <code>中英双语总汇-故事动画-紧急事件-结局.md</code>；<code>AI usage declaration.md</code> 只补写了 Round 39 与 Playtest Fix #2 相关段落。</li>
