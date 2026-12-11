@@ -517,6 +517,28 @@
 
 **其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）。归档保持 v40 包原样，没有改代码；v40 没有合并 v21–v39 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
 
+## 第 41 轮（v41）：小均 3D 重建、表情贴图比例修复与 2 张展板
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-11（新加坡时间） |
+| 基础 | v41 play 包 18 个文件（13 个 `files/`、3 个入口 HTML、单文件 `living-world.html` 9,536,781 B、与 patch 完全相同的 `AI usage declaration.md`）+ patch 3 个文件（`AI usage declaration.md`、预览室 HTML、`diorama.js`）。v41 补丁不再携带 v40 已无变化的 `colony.mjs`、`console.js`、`console.css`（以及 `colony-audio.js`）。与 v40 相比，20 个归档包路径里 6 个不同、14 个相同；`预览室` 的运行时副本与 `src/` 源副本内容相同，仅标题改 v41；`试玩.html` / `新手教程.html` 与 v40 逐字节相同。 |
+| 这一轮改了什么 | `diorama.js`：`faceCap` 画布改为 `835 × 500`，与球面贴片世界空间比例 `(phiLength * RX) / (thetaLength * RY)` 一致，消除约 1.70× 横向拉伸；`makeAverageSkinTexture()` 去掉重复腮红。小均 3D 重建为仓鼠麻薯轮廓（`RX=1.11, RY=0.96, RZ=1.00`）：圆椭圆咖啡眼、短眉、`:3` 猫嘴 + 粉舌、每侧 3 根胡须、奶油粉耳朵、蓬松牛仔蓝蝴蝶结、卷藤 + 5 瓣橙花、粉蓝鲨鱼（分叉尾）与薄荷色手臂。AI 声明称生成 2 张英文 `Living World` 展板（Sunlit Meadow / Warm Twilight）；预览室标题升到 v41。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v41/src/`](v41/src/) |
+| 本文件夹里的文件 | [试玩.html](v41/试玩.html)、[新手教程.html](v41/新手教程.html)、[预览.html](v41/预览.html)、[预览室-故事动画与结局.html](v41/预览室-故事动画与结局.html)、[living-world.html](v41/living-world.html)，两个入口共用的 [`files/`](v41/files/)，以及补丁源码 [`src/`](v41/src/)（含 `AI usage declaration.md`、`prototype_c/play/` 预览室源文件与 `prototype_c/world/diorama.js`） |
+
+**说明：** 归档的是 v41 play + patch：play 18 个条目 + patch 3 个条目，其中 `AI usage declaration.md` 在 play 与 patch 中完全重复（SHA-256 相同），预览室 HTML 分别存为运行时与 `src/` 源码两份；按归档路径共 **20 个唯一归档条目**共 **12,585,788 B**，与解压后的源包逐字节一致（SHA-256）；两个 zip 解压前均 `unzip -t` 无错误。加预览页（461,169 B）共 **21 个文件（13,046,957 B）**。**没有规则提案、没有 README、没有新增测试文件**；`AI usage declaration.md` 只补写 Round 41 一节。
+
+**测试：** 把 patch 覆盖到 v40 完整源码后，全量 200 个测试 **200/200 通过、0 失败**（48.75 秒），与 v40 的 200/200（48.67 秒）一致。补丁声明的 `colony.test.mjs + round16–29` 127/127 与本次全量结果一致。
+
+**浏览器验证：** 试玩 / 新手教程 / 预览室 / 作者单文件 `living-world.html` 均 **0 页面错误、0 控制台错误**；预览室标题「动画与结局预览室 v41 · 小球世界 · 试玩」，页内 `Director Preview (v41)`。小均带小花和果子时 **6 个按钮全部显示**（找小均聊一聊 / 摸摸小均 / 戳戳小鲨鱼 / 一起转圈圈 / 送小花给小均 / 分享果子给小均）；点击「送小花」回复「把小花送给了小均！」、小花 1 → 0。`withdraw` 拿食物后 `cargo={kind:'food',amount:2}`；`mend` 后 `damaged=0`、回复「修好了团团屋。」。`putDown` 本轮未单独复测（v41 未改相关代码）。
+
+**构建与相对 v40 的变化：** 把 v41 补丁覆盖到 v40 最终源码后 `node prototype_c/world/build.mjs` 构建成功，产出 `living-world.html` 9,536,781 B（v40 9,533,257 B，+3,524；SHA-256 `890a347963975f64dd132018b5dc8d8f368503e2d41ec36cb4fe0419e2bd09e3`），与作者随 play 包提供的单文件构建**逐字节相同**；play 拆分构建 `prototype_c/play/files/` 2,747,701 B（13 个文件，含 `THREE-LICENSE.txt` 1,081 B；不含时为 2,746,620 B）。补丁包 926,307 → 364,106 B（−562,201）：`diorama.js` +2,643、AI 声明 +2,046、预览室 HTML 5,908 B（标题改 v41），但不再携带 v40 已无变化的 `colony.mjs` 301,268、`console.js` 196,332、`console.css` 69,290（不是删代码）。play 包条目（不含 `living-world.html` 与重复的 AI 声明）2,683,729 → 2,684,901 B（+1,172，全部来自 `world3d.js`）；`files/` 里其余 12 个文件与 v40 逐字节相同。
+
+**缺失项：** AI 声明称生成 2 张英文 `Living World` 展板（Sunlit Meadow / Warm Twilight），但两个 zip 内都没有展板图片文件，只有声明中的文字描述，无法在包内核验画面。
+
+**其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）。归档保持 v41 包原样，没有改代码；v41 没有合并 v21–v40 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
