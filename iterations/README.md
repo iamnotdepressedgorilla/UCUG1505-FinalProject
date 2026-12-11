@@ -497,6 +497,26 @@
 
 **其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）；自动拾取 / 投放奖励的弹窗若未点「收下」会覆盖主世界中央，这是单弹窗设计的正常行为。归档保持 (5)/(6) 包原样，没有改代码；v39 没有合并 v21–v38 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
 
+## 第 40 轮（v40）：小均 6 按钮互动栏、测试回归全绿、3D 比例与展板
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-11（新加坡时间） |
+| 基础 | v40 play 包 18 个文件（13 个 `files/`、3 个入口 HTML、单文件 `living-world.html`、与 patch 完全相同的 `AI usage declaration.md`）+ patch 6 个文件（`AI usage declaration.md`、预览室 HTML、`colony.mjs`、`console.css`、`console.js`、`diorama.js`）。v40 补丁不再携带 `colony-audio.js`（v39 起未改）。与 v39 相比，21 个同名包内文件里 10 个不同、11 个相同；新增 `living-world.html` 9,533,257 B；`试玩.html` / `新手教程.html` 与 v39 逐字节相同。 |
+| 这一轮改了什么 | `console.js` / `console.css`：当附近有 `average-npc` 互动时把按钮上限从 3 提到 6（`showAllAvg ? nonAside.slice(0, 6) : nonAside.slice(0, ACTION_KEYS.length)`），6 个按钮统一天蓝 `.c-prompt-avg`，第 4–6 个无键位但可点击。`colony.mjs`：小均漫游改用独立 PRNG `av._rng`，恢复 `pet` 冷却（小均旁 0.25 秒），小均表情反应半径收窄到 `< 2.6`。`diorama.js`：小均 3D 改为更宽略扁的麻薯轮廓（`RX=1.18, RY=0.86, RZ=0.98`）、奶油白 / 玫瑰粉耳朵、左前牛仔蓝蝴蝶结、薄荷色抱鲨鱼手臂与小脚。新增 3 张英文 `Living World` 展板；预览室标题升到 v40。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v40/src/`](v40/src/) |
+| 本文件夹里的文件 | [试玩.html](v40/试玩.html)、[新手教程.html](v40/新手教程.html)、[预览.html](v40/预览.html)、[预览室-故事动画与结局.html](v40/预览室-故事动画与结局.html)、[living-world.html](v40/living-world.html)，两个入口共用的 [`files/`](v40/files/)，以及补丁源码 [`src/`](v40/src/)（含 `AI usage declaration.md` 与 `prototype_c/play/` 预览室源文件） |
+
+**说明：** 归档的是 v40 play + patch：play 18 个条目 + patch 6 个条目，其中 `AI usage declaration.md` 在 play 与 patch 中完全重复（SHA-256 相同），去重后 23 个唯一归档条目共 **13,143,293 B**，与解压后的源包逐字节一致（SHA-256）；两个 zip 解压前均 `unzip -t` 无错误。加预览页（394,786 B）共 24 个文件（13,538,079 B）。play 包的 `files/` 与 v39 相比模型 / three 等文件字节数变小（例如 `model-home.js` 794,258 → 754,222），解压后 GLB 与代码内容与本地重建一致，差异来自 gzip 压缩率；`living-world.html` 与本地重建逐字节相同。**没有规则提案、没有 README、没有新增测试文件**；`AI usage declaration.md` 只补写 Round 40 一节。
+
+**测试：** 全量 200 个测试 **200/200 通过、0 失败**（48.67 秒）。v39 剩余的 3 个失败全部修复：`colony.test.mjs:40` 的 x 断言、`:450` / `:464` 第二次 `pet` 冷却、`:522` / `:541` 表情文案（远处表情重新返回「附近没有小球看到」）。补丁声明的 `colony.test.mjs + round16–29` 127/127 与本次全量结果一致。
+
+**浏览器验证：** 小均基础 4 个按钮（找小均聊一聊 / 摸摸小均 / 戳戳小鲨鱼 / 一起转圈圈），带小花和果子时 **6 个全部显示**，均带 `c-prompt-avg`；点击「送小花」回复「把小花送给了小均！」、小花 1 → 0。`withdraw` 拿食物后 `cargo={kind:'food',amount:2}`、公仓食物 -2；`putDown` 后 `cargo=null`、`drop` 足迹 2 → 3；`mend` 后 `damaged=0`、回复「修好了团团屋。」。试玩 / 预览室 / 单文件构建均 0 页面错误、0 控制台错误；预览室标题「动画与结局预览室 v40 · 小球世界 · 试玩」，页内 `Director Preview (v40)`。
+
+**构建与相对 v39 的变化：** 把 v40 补丁覆盖到 v39 最终源码后 `node prototype_c/world/build.mjs` 构建成功，产出 `living-world.html` 9,533,257 B（SHA-256 `d0f7d1f7153bf072435117cfc1f74fa7e3d69ef3405e6363d427c5d9660c3b20`），与作者随 play 包提供的单文件构建**逐字节相同**；play 拆分构建 `prototype_c/play/files/` 2,745,444 B（13 个文件，不含 `THREE-LICENSE.txt`），解压后的代码 / GLB 与作者拆分包一致。补丁包 927,720 → 926,307 B（−1,413）：`colony.mjs` +84、`console.js` +287、`console.css` +195、`diorama.js` +138、AI 声明 +2,094、预览室 HTML 5,908 B（标题改 v40），但不再携带 4,211 B 的 `colony-audio.js`。play 包条目 2,683,234 → 2,683,729 B（+495，不含 9,533,257 B 的 `living-world.html`）：`rules.js` +112、`game.css` +195、`ui.js` +136、`world3d.js` +52；模型文件字节数因 gzip 压缩率变化。
+
+**其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）。归档保持 v40 包原样，没有改代码；v40 没有合并 v21–v39 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
