@@ -1702,7 +1702,7 @@ export async function createDiorama(models){
     v.blush.visible=v.blushLevel>.03;
     for(const m of v.blush.children)m.material.opacity=v.blushLevel;
     // Round 24: enforce full opacity + depthWrite on every solid mesh of the resident body.
-    if(v.body){v.body.visible=true;v.body.traverse(o=>{if(o.isMesh&&o.name!=='表情'&&o.material){if(o.material.transparent||o.material.opacity!==1||!o.material.depthWrite){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.depthTest=true;o.material.needsUpdate=true;}}});}
+    if(!stage.group&&!familyStage?.on){v.root.visible=true;v.stageHidden=false;}if(v.skin)v.skin.visible=true;if(v.rim)v.rim.visible=true;if(v.body){v.body.visible=true;v.body.traverse(o=>{if(o.isMesh&&o.name!=='表情'&&o.material){if(o.material.transparent||o.material.opacity!==1||!o.material.depthWrite||o.material.colorWrite===false){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.depthTest=true;o.material.colorWrite=true;o.material.needsUpdate=true;}}});}
     if(state.cutscene){v.paleLevel=0;v.body.position.x=0;v.skin.material.color.copy(v.skinBase);return;}
     // Cold: pale, bluish skin and a quick small shiver.
     const pale=cold?Math.min(1,(chill-.3)/.4):0;
@@ -2476,6 +2476,127 @@ export async function createDiorama(models){
     const tex=new T.CanvasTexture(cv);if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;return tex;
   }
 
+  const avgFaceTextures={};
+  function makeAvgFaceTexture(kind){
+    if(avgFaceTextures[kind])return avgFaceTextures[kind];
+    const S=512,c=document.createElement('canvas');c.width=c.height=S;
+    const g=c.getContext('2d');
+    g.clearRect(0,0,S,S);
+    g.lineCap='round';g.lineJoin='round';
+
+    const ink='#2a201e',browCol='#463a37',pink='#f28b98',blushCol='rgba(245,146,158,0.78)',hatchCol='#e36f7e';
+    const lx=S*0.33,rx=S*0.67,ey=S*0.44,my=S*0.59,cx=S*0.50;
+
+    // Soft rosy oval cheek blushes + 3 crisp diagonal hatch lines outside & below eyes
+    const drawBlush=(alpha=0.78)=>{
+      g.save();
+      for(const bx of [S*0.21,S*0.79]){
+        const by=S*0.54;
+        g.fillStyle=blushCol;g.globalAlpha=alpha;
+        g.beginPath();g.ellipse(bx,by,S*0.072,S*0.044,0,0,Math.PI*2);g.fill();
+        g.strokeStyle=hatchCol;g.lineWidth=4.5;g.globalAlpha=Math.min(1,alpha+0.12);
+        for(const hx of [-S*0.028,0,S*0.028]){
+          g.beginPath();g.moveTo(bx+hx-S*0.012,by+S*0.020);g.lineTo(bx+hx+S*0.012,by-S*0.020);g.stroke();
+        }
+      }
+      g.restore();
+    };
+    drawBlush(kind==='love'||kind==='shy'?0.92:0.78);
+
+    // 3 crisp cat whiskers on each side
+    g.strokeStyle='#525c58';g.lineWidth=4.5;
+    for(const sx of [-1,1]){
+      const wx=cx+sx*S*0.32;
+      for(const [dy,ang] of [[-S*0.032,-0.16],[0,0],[S*0.032,0.16]]){
+        g.beginPath();
+        g.moveTo(wx,S*0.52+dy);
+        g.lineTo(wx+sx*S*0.10,S*0.52+dy+ang*S*0.10);
+        g.stroke();
+      }
+    }
+
+    // Delicate arched eyebrows
+    g.strokeStyle=browCol;g.lineWidth=5.5;
+    const browLift=kind==='surprised'?-S*0.028:0;
+    for(const [bx,tilt] of [[lx,-0.08],[rx,0.08]]){
+      g.beginPath();
+      g.arc(bx,ey-S*0.105+browLift,S*0.055,Math.PI*1.16+tilt,Math.PI*1.84+tilt);
+      g.stroke();
+    }
+
+    // Eyes
+    if(kind==='happy'){
+      g.strokeStyle=ink;g.lineWidth=11;
+      for(const ex of [lx,rx]){
+        g.beginPath();g.arc(ex,ey+S*0.015,S*0.052,Math.PI*1.12,Math.PI*1.88);g.stroke();
+      }
+    }else if(kind==='shy'){
+      g.strokeStyle=ink;g.lineWidth=10;
+      for(const ex of [lx,rx]){
+        g.beginPath();g.arc(ex,ey-S*0.012,S*0.050,Math.PI*0.14,Math.PI*0.86);g.stroke();
+      }
+    }else if(kind==='blink'){
+      g.strokeStyle=ink;g.lineWidth=9;
+      for(const ex of [lx,rx]){
+        g.beginPath();g.moveTo(ex-S*0.048,ey);g.quadraticCurveTo(ex,ey+S*0.022,ex+S*0.048,ey);g.stroke();
+      }
+    }else if(kind==='surprised'){
+      for(const ex of [lx,rx]){
+        g.fillStyle='#ffffff';g.strokeStyle=ink;g.lineWidth=9;
+        g.beginPath();g.ellipse(ex,ey,S*0.052,S*0.060,0,0,Math.PI*2);g.fill();g.stroke();
+        g.fillStyle=ink;g.beginPath();g.arc(ex,ey,S*0.022,0,Math.PI*2);g.fill();
+        g.fillStyle='#ffffff';g.beginPath();g.arc(ex-S*0.014,ey-S*0.018,S*0.011,0,Math.PI*2);g.fill();
+      }
+    }else if(kind==='love'){
+      for(const ex of [lx,rx]){
+        g.fillStyle='#e85c78';
+        const s=S*0.046;
+        g.beginPath();
+        g.moveTo(ex,ey+s*0.65);
+        g.bezierCurveTo(ex-s*1.2,ey-s*0.15,ex-s*0.6,ey-s*1.05,ex,ey-s*0.35);
+        g.bezierCurveTo(ex+s*0.6,ey-s*1.05,ex+s*1.2,ey-s*0.15,ex,ey+s*0.65);
+        g.fill();
+        g.fillStyle='#ffffff';g.beginPath();g.arc(ex-s*0.36,ey-s*0.35,S*0.012,0,Math.PI*2);g.fill();
+      }
+    }else{
+      // Default adorable glossy chibi eyes with dual starlight catchlights
+      for(const ex of [lx,rx]){
+        g.fillStyle=ink;
+        g.beginPath();g.ellipse(ex,ey,S*0.048,S*0.058,0,0,Math.PI*2);g.fill();
+        g.fillStyle='#ffffff';
+        g.beginPath();g.arc(ex-S*0.014,ey-S*0.019,S*0.017,0,Math.PI*2);g.fill();
+        g.beginPath();g.arc(ex+S*0.015,ey+S*0.016,S*0.008,0,Math.PI*2);g.fill();
+      }
+    }
+
+    // Mouth — crisp, unmistakable :3 cat smile + open pink tongue (or round 'o' for surprised)
+    if(kind==='surprised'){
+      g.fillStyle=pink;g.strokeStyle=ink;g.lineWidth=8;
+      g.beginPath();g.ellipse(cx,my+S*0.01,S*0.032,S*0.038,0,0,Math.PI*2);g.fill();g.stroke();
+    }else{
+      // Open cute pink mouth/tongue pocket tucked cleanly under the :3 cat lip
+      const openScale=kind==='happy'?1.22:kind==='shy'?0.72:1.0;
+      g.fillStyle=pink;g.strokeStyle=ink;g.lineWidth=7.5;
+      g.beginPath();
+      g.arc(cx,my+S*0.004,S*0.036*openScale,0.08*Math.PI,0.92*Math.PI);
+      g.closePath();
+      g.fill();g.stroke();
+      // Crisp :3 double-u cat lip on top
+      g.strokeStyle=ink;g.lineWidth=8.5;
+      g.beginPath();
+      g.arc(cx-S*0.034,my-S*0.004,S*0.034,0.05*Math.PI,0.95*Math.PI);
+      g.stroke();
+      g.beginPath();
+      g.arc(cx+S*0.034,my-S*0.004,S*0.034,0.05*Math.PI,0.95*Math.PI);
+      g.stroke();
+    }
+
+    const tex=new T.CanvasTexture(c);
+    if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;
+    tex.anisotropy=8;tex.needsUpdate=true;
+    return avgFaceTextures[kind]=tex;
+  }
+
   function buildAverageNpc(){
     const root=new T.Group();root.name='平均值小球';
     const r=BODY_RADIUS.resident*1.16;
@@ -2489,109 +2610,12 @@ export async function createDiorama(models){
     const rim=new T.Mesh(sphere.geometry,new T.MeshBasicMaterial({color:0x6d7570,side:T.BackSide}));
     rim.scale.set(RX+0.028,RY+0.028,RZ+0.028);rim.renderOrder=-1;body.add(rim);
 
-    // Helper: place any facial feature cleanly OUTSIDE the ellipsoid surface so NOTHING is ever buried!
-    const surfPt=(nx,ny,lift=0.032)=>{
-      const nz=Math.sqrt(Math.max(0.06,1-nx*nx-ny*ny));
-      return {
-        x:nx*r*RX*(1+lift),
-        y:ny*r*RY*(1+lift),
-        z:nz*r*RZ*(1+lift),
-        ry:Math.atan2(nx,nz),
-        rx:-Math.atan2(ny,nz)*0.7
-      };
-    };
-
-    const darkMat=new T.MeshBasicMaterial({color:0x231d1c});
-    const browMat=new T.MeshBasicMaterial({color:0x423a38});
-    const whiteMat=new T.MeshBasicMaterial({color:0xffffff});
-    const blushMat=new T.MeshBasicMaterial({color:0xf498a2,transparent:true,opacity:0.86,depthWrite:false});
-    const blushHatchMat=new T.MeshBasicMaterial({color:0xe47482});
-    const tongueMat=new T.MeshBasicMaterial({color:0xf392a0});
-    const whiskerMat=new T.MeshBasicMaterial({color:0x4b5450});
-
-    // 4 Expressive Eye States (Open / Happy ^ ^ / Surprised O O / Shy ◡ ◡)
-    const eyesOpen=new T.Group();
-    const eyesHappy=new T.Group();eyesHappy.visible=false;
-    const eyesSurprised=new T.Group();eyesSurprised.visible=false;
-    const eyesShy=new T.Group();eyesShy.visible=false;
-
-    for(const sx of [-1,1]){
-      const ep=surfPt(sx*0.33,0.12,0.025);
-      // Open: big glossy dark chibi eyes + dual white catchlights
-      const eg=new T.Group();eg.position.set(ep.x,ep.y,ep.z);eg.rotation.set(ep.rx,ep.ry,0);
-      const eye=new T.Mesh(new T.SphereGeometry(r*0.095,16,14),darkMat);
-      eye.scale.set(0.92,1.12,0.42);eg.add(eye);
-      const hi1=new T.Mesh(new T.SphereGeometry(r*0.032,10,8),whiteMat);
-      hi1.position.set(-r*0.026,r*0.036,r*0.038);eg.add(hi1);
-      const hi2=new T.Mesh(new T.SphereGeometry(r*0.014,8,6),whiteMat);
-      hi2.position.set(r*0.026,-r*0.030,r*0.036);eg.add(hi2);
-      eyesOpen.add(eg);
-
-      // Happy ^ ^ curved eye arcs
-      const hp=surfPt(sx*0.33,0.11,0.032);
-      const hArc=new T.Mesh(new T.TorusGeometry(r*0.082,r*0.021,8,16,Math.PI),darkMat);
-      hArc.position.set(hp.x,hp.y,hp.z);hArc.rotation.set(hp.rx,hp.ry,0);
-      eyesHappy.add(hArc);
-
-      // Surprised O O big starry eyes
-      const sp=surfPt(sx*0.33,0.13,0.028);
-      const sRing=new T.Mesh(new T.TorusGeometry(r*0.085,r*0.022,8,18),darkMat);
-      sRing.position.set(sp.x,sp.y,sp.z);sRing.rotation.set(sp.rx,sp.ry,0);
-      eyesSurprised.add(sRing);
-
-      // Shy ◡ ◡ gentle smiling arcs (curved downward)
-      const shyArc=new T.Mesh(new T.TorusGeometry(r*0.078,r*0.019,8,16,Math.PI),darkMat);
-      shyArc.position.set(hp.x,hp.y+r*0.04,hp.z);shyArc.rotation.set(hp.rx,hp.ry,Math.PI);
-      eyesShy.add(shyArc);
-
-      // Delicate arched eyebrows cleanly above each eye
-      const bp=surfPt(sx*0.33,0.34,0.028);
-      const brow=new T.Mesh(new T.TorusGeometry(r*0.072,r*0.013,6,14,Math.PI*0.72),browMat);
-      brow.position.set(bp.x,bp.y,bp.z);brow.rotation.set(bp.rx-0.1,bp.ry,Math.PI*0.14);
-      body.add(brow);
-
-      // Crisp 3D Rosy Cheek Blush + diagonal hatch strokes outside & below each eye!
-      const cp=surfPt(sx*0.52,-0.04,0.020);
-      const blushG=new T.Group();blushG.position.set(cp.x,cp.y,cp.z);blushG.rotation.set(cp.rx,cp.ry,0);
-      const blush=new T.Mesh(new T.SphereGeometry(r*0.115,14,10),blushMat);
-      blush.scale.set(1.25,0.78,0.18);blushG.add(blush);
-      for(const hx of [-r*0.045,0,r*0.045]){
-        const ht=new T.Mesh(new T.CylinderGeometry(r*0.008,r*0.008,r*0.07,6),blushHatchMat);
-        ht.position.set(hx,0,r*0.024);ht.rotation.z=-0.38;blushG.add(ht);
-      }
-      body.add(blushG);
-
-      // 3 crisp cat whiskers on each cheek
-      const wp=surfPt(sx*0.72,-0.02,0.025);
-      const wg=new T.Group();wg.position.set(wp.x,wp.y,wp.z);wg.rotation.set(wp.rx,wp.ry,0);
-      for(const [wy,ang] of [[r*0.055,0.18],[0,0],[-r*0.055,-0.18]]){
-        const w=new T.Mesh(new T.CylinderGeometry(r*0.009,r*0.009,r*0.24,6),whiskerMat);
-        w.rotation.z=Math.PI/2+sx*ang;w.position.set(sx*r*0.05,wy,0);wg.add(w);
-      }
-      body.add(wg);
-    }
-    body.add(eyesOpen);body.add(eyesHappy);body.add(eyesSurprised);body.add(eyesShy);
-
-    // Adorable :3 cat smile + open pink tongue (clearly outside the sphere surface!)
-    const mp=surfPt(0,-0.03,0.038);
-    const mouthHappy=new T.Group();mouthHappy.position.set(mp.x,mp.y,mp.z);mouthHappy.rotation.set(mp.rx,mp.ry,0);
-    for(const sx of [-1,1]){
-      const mArc=new T.Mesh(new T.TorusGeometry(r*0.064,r*0.017,8,16,Math.PI*0.95),darkMat);
-      mArc.position.set(sx*r*0.060,r*0.02,r*0.01);mArc.rotation.z=Math.PI*1.02;
-      mouthHappy.add(mArc);
-    }
-    const tongueRim=new T.Mesh(new T.SphereGeometry(r*0.074,12,10),darkMat);
-    tongueRim.scale.set(1.05,1.10,0.28);tongueRim.position.set(0,-r*0.048,-r*0.004);
-    mouthHappy.add(tongueRim);
-    const tongue=new T.Mesh(new T.SphereGeometry(r*0.062,12,10),tongueMat);
-    tongue.scale.set(1.0,1.05,0.34);tongue.position.set(0,-r*0.046,r*0.008);
-    mouthHappy.add(tongue);
-    body.add(mouthHappy);
-
-    // Surprised 'o' mouth
-    const mouthO=new T.Mesh(new T.TorusGeometry(r*0.052,r*0.016,8,16),darkMat);
-    mouthO.position.set(mp.x,mp.y-r*0.02,mp.z);mouthO.rotation.set(mp.rx,mp.ry,0);mouthO.visible=false;
-    body.add(mouthO);
+    // Crisp HiDPI curved front face shell — zero 3D clipping at any angle!
+    const faceGeo=new T.SphereGeometry(r*1.022,32,24,Math.PI/2-0.82,1.64,Math.PI/2-0.66,1.32);
+    const faceMat=new T.MeshBasicMaterial({map:makeAvgFaceTexture('idle'),transparent:true,depthWrite:false,alphaTest:0.02});
+    const faceCap=new T.Mesh(faceGeo,faceMat);
+    faceCap.scale.set(RX,RY,RZ);faceCap.renderOrder=2;faceCap.name='小均表情';
+    body.add(faceCap);
 
     // Soft pastel bear ears (harmonizing mint outer + soft pink inner)
     const earOuter=new T.MeshLambertMaterial({color:0xe2f0e8});
@@ -2639,7 +2663,9 @@ export async function createDiorama(models){
     body.add(sproutG);
 
     // Cute tilted blue-grey plush shark hugged on lower tummy (never covering the :3 mouth!)
-    const shark=new T.Group();shark.position.set(0,-r*0.39,r*0.95);shark.rotation.set(0.22,0.16,0.44);
+    const darkMat=new T.MeshBasicMaterial({color:0x231d1c});
+    const blushMat=new T.MeshBasicMaterial({color:0xf498a2,transparent:true,opacity:0.86,depthWrite:false});
+    const shark=new T.Group();shark.position.set(0,-r*0.44,r*0.93);shark.rotation.set(0.22,0.16,0.44);
     const sharkMat=new T.MeshLambertMaterial({color:0x8eb1c9});
     const sharkBelly=new T.MeshLambertMaterial({color:0xf5f8fb});
     const sBody=new T.Mesh(new T.SphereGeometry(r*0.23,16,14),sharkMat);sBody.scale.set(1.55,0.78,0.68);shark.add(sBody);
@@ -2655,7 +2681,7 @@ export async function createDiorama(models){
     const armMat=new T.MeshLambertMaterial({color:0xc9e2e3});
     for(const sx of [-1,1]){
       const arm=new T.Mesh(new T.SphereGeometry(r*0.115,12,10),armMat);
-      arm.scale.set(1.4,0.75,0.8);arm.position.set(sx*r*0.34,-r*0.38,r*0.82);arm.rotation.y=-sx*0.45;body.add(arm);
+      arm.scale.set(1.4,0.75,0.8);arm.position.set(sx*r*0.34,-r*0.42,r*0.80);arm.rotation.y=-sx*0.45;body.add(arm);
     }
     // Two cute stubby feet
     const feet=[];
@@ -2674,7 +2700,7 @@ export async function createDiorama(models){
 
     shadow(root,r*1.08);
     scene.add(root);
-    return {root,body,lbl,speechBubble,eyesOpen,eyesHappy,eyesSurprised,eyesShy,mouthHappy,mouthO,ears,sproutG,feet,r,lastX:0,lastZ:0,hopStart:-Infinity,seenHopAt:-10,bubbleText:''};
+    return {root,body,faceCap,faceMat,faceKind:'idle',shark,lbl,speechBubble,ears,sproutG,feet,r,lastX:0,lastZ:0,hopStart:-Infinity,seenHopAt:-10,danceStart:-Infinity,seenDanceAt:-10,bubbleText:''};
   }
 
   // ── 共鸣暖光「净化世界」光效 (Expanding Golden Dome + Shockwaves + Light Beam + Motes) ──
@@ -2792,18 +2818,21 @@ export async function createDiorama(models){
         rig.feet[0].position.z=rig.r*.14+sw;rig.feet[1].position.z=rig.r*.14-sw;
       }
       if(rig.sproutG)rig.sproutG.rotation.z=Math.sin(clock*3.6)*0.11;
-      // Expressions: Happy (^ ^), Surprised (O O + o mouth), Shy (◡ ◡), Curious, plus natural blinking!
+      // Dance spin & shark wiggle when playing together!
+      if((av.danceAt||-10)>rig.seenDanceAt){rig.seenDanceAt=av.danceAt;rig.danceStart=clock;}
+      const dAge=(clock-rig.danceStart)/1.4;
+      if(dAge>=0&&dAge<1){rig.body.rotation.y=dAge*Math.PI*2;}
+      else{rig.body.rotation.y=0;}
+      if(rig.shark){rig.shark.rotation.z=0.44+Math.sin(clock*(moved>0.002?6.4:3.2))*0.06;}
+      // Crisp 6-state HiDPI CanvasTexture expressions (idle, blink, happy, love, surprised, shy)
       const emKind=av.emote&&av.emote.until>state.lifeElapsed?av.emote.kind:null;
-      const isHappy=emKind==='happy'||emKind==='love';
-      const isSurprised=emKind==='surprised';
-      const isShy=emKind==='shy';
-      const blink=!isHappy&&!isSurprised&&!isShy&&(clock%4.4)>4.26;
-      if(rig.eyesOpen)rig.eyesOpen.visible=!isHappy&&!isSurprised&&!isShy&&!blink;
-      if(rig.eyesHappy)rig.eyesHappy.visible=isHappy||blink;
-      if(rig.eyesSurprised)rig.eyesSurprised.visible=isSurprised;
-      if(rig.eyesShy)rig.eyesShy.visible=isShy;
-      if(rig.mouthHappy)rig.mouthHappy.visible=!isSurprised;
-      if(rig.mouthO)rig.mouthO.visible=isSurprised;
+      const blink=!emKind&&(clock%4.4)>4.26;
+      const wantFace=emKind==='love'?'love':emKind==='happy'?'happy':emKind==='surprised'?'surprised':emKind==='shy'?'shy':blink?'blink':'idle';
+      if(rig.faceMat&&rig.faceKind!==wantFace){
+        rig.faceKind=wantFace;
+        rig.faceMat.map=makeAvgFaceTexture(wantFace);
+        rig.faceMat.needsUpdate=true;
+      }
       // Hearts when petted
       if(av.hearts)launchHearts('average-npc',av.hearts,rig.body,rig.r,clock);
       // Crisp name tag & speech/emote bubble

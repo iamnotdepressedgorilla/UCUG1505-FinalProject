@@ -1900,7 +1900,7 @@ export function createColony(options={}) {
      const bench={x:site.x-.31,z:site.z-.39};
      if(reachable(bench)){const what='敲敲打打（'+(state.resources.knowledge>=KNOWLEDGE_CAP?'知识已满':'知识↑')+'）';if(ready)offer('craft',site.id,what,bench);else waitOffer('craft',site,'敲敲打打',bench);}
     }else if(['tree','ore','garden','grazer'].includes(site.kind)&&distance(ball,site)<site.radius+HAND_REACH+0.45){
-     waitOffer('cargoFull',site,'手里拿着东西 · 先回公仓放下',site);
+     offer('cargoFull',site.id,'手里拿着东西 · 先回公仓放下',site,{tone:'wait',wait:1,waitMsg:'手里已经拿着东西了，先回公仓放下吧。',aside:false});
     }
     continue;
    }
@@ -1915,7 +1915,10 @@ export function createColony(options={}) {
    if(site.stock<1){
     if(['tree','ore','grazer'].includes(site.kind)){
      const wLbl=site.kind==='tree'?'果树长果中':site.kind==='ore'?'石料再生中':'苔兽歇息中';
-     waitOffer('regrowing',site,wLbl,site);
+     const sec=growthSeconds(site);
+     const left=finite(sec)?Math.max(1,Math.ceil(sec)):999;
+     const timeText=fmtTime(sec);
+     offer('regrowing',site.id,wLbl+' · 还要 '+timeText,site,{tone:'wait',wait:left,waitText:timeText,aside:false});
     }
     continue;
    }
@@ -1957,8 +1960,13 @@ export function createColony(options={}) {
     if(p.item?.shown&&!p.done&&distance(ball,p.item)<1.6)offer('pastPick',p.id,'捡起'+def.item,p.item,{tone:'story'});
    }
   }
-  if(!state.practice&&state.averageNpc&&distance(ball,state.averageNpc)<1.95){
+  if(!state.practice&&state.averageNpc&&distance(ball,state.averageNpc)<2.25){
    offer('talkAverage','average-npc','找小均聊一聊',state.averageNpc,{tone:'story'});
+   offer('petAverage','average-npc','🤚 摸摸小均',state.averageNpc,{tone:'ready'});
+   offer('playShark','average-npc','🦈 戳戳小鲨鱼',state.averageNpc,{tone:'ready'});
+   offer('danceAverage','average-npc','🎶 一起转圈圈',state.averageNpc,{tone:'ready'});
+   if((ball.flowers||0)>0)offer('giveFlowerAverage','average-npc','🌸 送小花给小均',state.averageNpc,{tone:'story'});
+   if(ball.cargo?.kind==='food')offer('feedAverage','average-npc','🍎 分享果子给小均',state.averageNpc,{tone:'story'});
   }
   if(!state.practice&&state.gallery?.worldFragments?.length){
    for(const f of state.gallery.worldFragments){
@@ -2134,7 +2142,7 @@ export function createColony(options={}) {
    return bad(b.cargo?'在岛中央的公仓旁可以卸货。':'走近居民、果树、菜圃、矿脊或苔兽，就能出手帮忙。');
   }
   const {kind,targetId,x,z}=target;
-  if(target.wait)return bad('它还在歇着，还要 '+target.wait+' 秒才能再用。');
+  if(target.wait)return bad(target.waitMsg||(target.waitText?('它还在长，还要 '+target.waitText+'才能再用。'):('它还在歇着，还要 '+target.wait+' 秒才能再用。')));
   if(kind==='practiceSweep'){const w=state.weather;state.practiceSweepOffer=false;w.sweep={at:state.lifeElapsed,x:b.x,z:b.z,outcome:'back',len:5,told:true};b.lastAction={kind,targetId,x,z,time:now(),resource:null};return good('你扫了一下，一圈光把雾推开了……');}
   if(kind==='unload')return unloadBall();
   if(kind==='demolishDepleted'){
@@ -2154,60 +2162,115 @@ export function createColony(options={}) {
    const lines=[
     '你好呀！我是小均，大家画笔下的「平均值小球」～',
     '我身上藏着 10 位观众不同的心情与笔触，已找到 '+cnt+'/10 张碎片啦！',
-    '我怀里这只小鲨鱼超软的，按空格摸摸我也能逗它开心哦～',
+    '我怀里这只小鲨鱼超软的，可以戳戳它或者摸摸我哦～',
     '你对我做表情（1–6）的时候，我也会跟着摆出不同表情回应你！',
     '头顶的小橙花说，今天的风吹在果树和菜圃上软绵绵的呢～',
     '地图角落和「📦 投放」里都藏着构成我的画作碎片，逛逛看吧！',
     '如果果树或矿脊采空了，走近按 E 拆掉，再用「📦 投放」就能长出新的哦！',
     '不管雪下多大，只要大家待在一起，心里就会像有团小火苗一样暖暖的。'
    ];
-   const idx=(av.talkIdx||0)%lines.length;
-   av.talkIdx=(av.talkIdx||0)+1;
-   const line=lines[idx];
-   av.speech={text:line,until:state.lifeElapsed+7.5};
-   av.emote={kind:'happy',until:state.lifeElapsed+3.6};
+   const line=lines[(av.talkIdx=(av.talkIdx||0)+1)%lines.length];
    av.hopAt=state.lifeElapsed;
-   av.lookAtUntil=state.lifeElapsed+4.0;
-   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+3.5);
+   av.emote={kind:'happy',until:state.lifeElapsed+3.6};
+   av.lookAtUntil=state.lifeElapsed+4.2;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+3.2);
+   av.speech={text:line,until:state.lifeElapsed+6.5};
    notice('小均：'+line,av,7,'average-npc','averageTalk');
-   return {...good('小均：'+line),averageTalk:true,avgSfx:'avgTalk',collected:cnt};
+   return {...good(line),avgSfx:'avgTalk'};
+  }
+  if(kind==='petAverage'&&state.averageNpc){
+   const av=state.averageNpc;
+   av.hopAt=state.lifeElapsed;
+   av.emote={kind:'love',until:state.lifeElapsed+4.2};
+   av.lookAtUntil=state.lifeElapsed+3.6;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+2.6);
+   av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:4};
+   const petLines=[
+    '嘿嘿，被摸摸了好开心～ ♥',
+    '哇！怀里的小鲨鱼也觉得痒痒的～',
+    '软绵绵的蹭蹭你～最喜欢和你一起散步啦！',
+    '耳朵都要摇起来啦～再多摸两下嘛！',
+    '今天的小岛风好温柔呀，谢谢你来看我～',
+    '蹦蹦跳跳！感觉浑身充满暖暖的力气～'
+   ];
+   const line=petLines[Math.floor(random()*petLines.length)];
+   av.speech={text:line,until:state.lifeElapsed+5.8};
+   notice('小均：'+line,av,5,'average-npc','averageTalk');
+   return {...good(line),avgPet:true};
+  }
+  if(kind==='playShark'&&state.averageNpc){
+   const av=state.averageNpc;
+   av.hopAt=state.lifeElapsed;
+   av.emote={kind:random()<0.5?'surprised':'shy',until:state.lifeElapsed+4.0};
+   av.lookAtUntil=state.lifeElapsed+3.6;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+2.8);
+   av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:3};
+   const sharkLines=[
+    '呜哇！小鲨鱼被戳得晃来晃去啦～ 🦈',
+    '小鲨鱼说：它其实是一只很温柔的毛绒鲨鱼哦！',
+    '嘿嘿，小鲨鱼最喜欢贴贴了，你也摸摸它的背鳍吧～',
+    '哎呀！小心不要把小鲨鱼逗笑掉啦～ ♪'
+   ];
+   const line=sharkLines[Math.floor(random()*sharkLines.length)];
+   av.speech={text:line,until:state.lifeElapsed+5.8};
+   notice('小均：'+line,av,5,'average-npc','averageTalk');
+   return {...good(line),avgSfx:'avgTalk'};
+  }
+  if(kind==='danceAverage'&&state.averageNpc){
+   const av=state.averageNpc;
+   av.hopAt=state.lifeElapsed;
+   av.danceAt=state.lifeElapsed;
+   av.emote={kind:'happy',until:state.lifeElapsed+4.2};
+   av.lookAtUntil=state.lifeElapsed+3.6;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+2.6);
+   av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:3};
+   const danceLines=[
+    '转圈圈咯～ ♪ 呼呼！头顶的小橙花也在转呢！',
+    '哇哈哈！和小鲨鱼一起跳个圆舞曲～ ✨',
+    '左边一圈，右边一圈，烦恼全部甩掉啦！'
+   ];
+   const line=danceLines[Math.floor(random()*danceLines.length)];
+   av.speech={text:line,until:state.lifeElapsed+5.8};
+   notice('小均：'+line,av,5,'average-npc','averageTalk');
+   return {...good(line),avgPet:true};
+  }
+  if(kind==='giveFlowerAverage'&&state.averageNpc){
+   if(!(b.flowers>0))return bad('手里还没有小花呢。');
+   b.flowers=Math.max(0,(b.flowers||0)-1);
+   const av=state.averageNpc;
+   av.hopAt=state.lifeElapsed;
+   av.emote={kind:'love',until:state.lifeElapsed+5.0};
+   av.lookAtUntil=state.lifeElapsed+4.2;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+3.2);
+   av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:5};
+   const line='哇！好香的小花～我要把它别在小鲨鱼旁边！♥';
+   av.speech={text:line,until:state.lifeElapsed+6.2};
+   notice('小均：'+line,av,6,'average-npc','averageTalk');
+   return {...good('把小花送给了小均！'),avgPet:true};
+  }
+  if(kind==='feedAverage'&&state.averageNpc){
+   if(b.cargo?.kind!=='food')return bad('手里没有果子或食物呢。');
+   b.cargo.amount--;if(b.cargo.amount<=0)b.cargo=null;
+   const av=state.averageNpc;
+   av.hopAt=state.lifeElapsed;
+   av.emote={kind:'happy',until:state.lifeElapsed+4.8};
+   av.lookAtUntil=state.lifeElapsed+4.0;
+   av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+3.0);
+   av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:4};
+   const line='啊呜～好甜的果子！谢谢你分享给我和小鲨鱼～ 🍎';
+   av.speech={text:line,until:state.lifeElapsed+6.2};
+   notice('小均：'+line,av,6,'average-npc','averageTalk');
+   return {...good('把果子分给了小均！'),avgPet:true};
   }
   if(kind==='collectFragment'&&state.gallery){
-   const frag=(state.gallery.worldFragments||[]).find(f=>f.id===targetId);
-   if(!frag)return bad('这张碎片已经被收起来了。');
-   const res=collectFragmentById(frag.id,'pickup',{x:frag.x,z:frag.z});
-   return {...good(res.msg),fragmentId:res.id,count:res.count};
-  }
-  if(kind==='mend'){
-   const site=state.entities.find(e=>e.id===targetId),rebuilt=site.damaged.kind==='smashed';
-   if(rebuilt)b.cargo=null;
-   repairDamage(site,'世界球和大家一起');
-   b.lastAction={kind,targetId,x,z,time:now(),resource:rebuilt?'wood':null};return good((rebuilt?'用木料重建好了':'修好了')+KINDS[site.kind].name+'。');
-  }
-  if(kind==='withdraw'){
-   const res=targetId.split(':')[1],amount=Math.min(2,state.resources[res]);
-   state.resources[res]-=amount;b.cargo={kind:res,amount};state.stats.taken=(state.stats.taken||0)+amount;
-   const use={food:'可以喂给饿了的小球，放进团团屋的锅里，或放在地上让它们自己来拿。',wood:'可以去重建废墟、给灶添柴，或在木工坊制样换知识。',stone:'可以去巨碑换滤料（少落灰），或在木工坊制样换知识。'}[res];
-   const text='世界球从公仓取出 '+amount+' 份'+RESOURCE_NAMES[res]+'：'+use;
-   notice(text,COMMONS,3,'world-ball');
-   b.lastAction={kind,targetId,x:COMMONS.x,z:COMMONS.z,time:now(),resource:res};
-   return good(text);
-  }
-  if(kind==='putDown'){
-   const c=b.cargo,a=(b.heading||0),at={x:b.x+Math.sin(a)*.55,z:b.z+Math.cos(a)*.55};
-   const spot=walkable(at.x,at.z,.1)?at:{x:b.x,z:b.z};
-   state.traces.push({id:'trace-'+(++state.serial),kind:'drop',res:c.kind,amount:c.amount,x:spot.x,z:spot.z,at:state.lifeElapsed,heading:a,placed:true});
-   b.cargo=null;
-   const text='世界球把'+c.amount+'份'+RESOURCE_NAMES[c.kind]+'放在了地上。'+(c.kind==='food'?'饿了的小球路过会拿去吃。':'谁都可以再捡起来。');
-   notice(text,spot,3,'world-ball','trace');
-   b.lastAction={kind,targetId,x:spot.x,z:spot.z,time:now(),resource:c.kind};
-   return good(text);
+   const r=collectFragmentById(targetId,'pickup',{x,z});
+   if(!r)return bad('没有找到画作碎片。');
+   return {...good(r.msg),collectedFrag:r};
   }
   if(kind==='restBed'){
    b.resting={x,z,since:state.lifeElapsed,until:state.lifeElapsed+R.restBedTime,heading:b.heading||0};b.x=x;b.z=z;b.restAfter=state.lifeElapsed+R.restBedTime+20;
    movement={x:0,z:0};
    const roommates=state.residents.filter(r=>distance(r,b)<3.2);
-   // Resting is real: everyone sharing the room gets a little energy and mood back, once per nap.
    for(const r of roommates){r.mood=unit(r.mood+.03);r.energy=unit(r.energy+.15);face(r,'happy');}
    const text='世界球钻进被窝「小憩」一会儿'+(roommates.length?'；同屋的'+roommates.map(r=>r.name).slice(0,2).join('、')+'也跟着打了个盹，精力 +15%':'；屋里安安静静')+'。按方向键就会起床。';
    notice(text,b,3,'world-ball');
@@ -2237,7 +2300,6 @@ export function createColony(options={}) {
    r.mood=unit(r.mood+lift);face(r,'love');hop(r);r.flower={hue,at:state.lifeElapsed};
    r.reaction={kind:'pet',x:b.x,z:b.z,subject:'world-ball',started:now(),until:now()+R.reactionSpan};r.attendedAt=now();
    saw('flower');message=r.name+'收到世界球送的小花，把它戴在了头上（心情 +'+Math.round(lift*100)+'%）。';notice(message,r,4,r.id);walkMark('flower',r.x,r.z,hue);
-   // Round 18: the same gift moves 灯芯's 过往 on — no separate 「摘一朵小花送给灯芯」 window.
    const story=pastWantsFlower(r);
    if(story){const def=pastOf(story.id);advancePast(story,2);storyMark(story,r);message=def.who+'把花插在帽檐上，笑了。'+def.itemHint;notice(message,r,9,r.id,'story');}
    b.lastAction={kind,targetId,x,z,time:now(),resource:null,hue};
@@ -2250,13 +2312,12 @@ export function createColony(options={}) {
    message=r.name+'吃下世界球送来的一份食物。';notice(message,r,5,r.id);
   }else if(kind==='escort'){
    const r=state.residents.find(p=>p.id===targetId);
-   const needWarm=r&&(r.sick||r.frozen||(state.run?.mode==='journey'&&(r.chill||0)>.55&&!r.warmSpot));
-   if(!needWarm)return bad('它现在不需要人陪。');
+   if(!r?.sick&&!(state.run?.mode==='journey'&&(r?.chill||0)>.55)&&!r?.frozen)return bad('它现在不需要人陪。');
    if((r.escortRetry||0)>state.lifeElapsed)return bad(r.name+'还缩着，过几秒再试。');
-   if(!state.practice&&state.run?.mode!=='journey'&&random()<CRISIS17.escortRefuse){r.escortRetry=state.lifeElapsed+CRISIS17.escortRetry;face(r,'sad');
+   if(random()<CRISIS17.escortRefuse){r.escortRetry=state.lifeElapsed+CRISIS17.escortRetry;face(r,'sad');
     message=r.name+'冷得迈不开步，没有跟上来。过 '+CRISIS17.escortRetry+' 秒再试试。';notice(message,r,4,r.id);}
    else{r.escortUntil=state.lifeElapsed+CRISIS17.escortSeconds;r.escortRetry=0;face(r,'happy');idle(r);
-    message=r.name+(r.frozen?'被你轻轻扶起来，跟着你回暖和的地方苏醒':'慢慢站起来，跟着你走，一直跟到暖和的地方为止')+'（团团屋或亮着的巨碑光圈）。';notice(message,r,5,r.id);}
+    message=r.name+'慢慢站起来，跟着你走，一直跟到暖和的地方为止（团团屋或亮着的巨碑光圈，'+CRISIS17.escortSeconds+' 秒内）。';notice(message,r,5,r.id);}
   }else if(kind==='lead'){
    const r=state.residents.find(p=>p.id===targetId);
    if(!r||!((r.lostUntil||0)>state.lifeElapsed))return bad('它没有走丢。');
@@ -2266,7 +2327,6 @@ export function createColony(options={}) {
    const resident=state.residents.find(r=>r.id===targetId);
    resident.reaction={kind:'pet',x:b.x,z:b.z,subject:'world-ball',started:now(),until:now()+R.reactionSpan};
    resident.attendedAt=now();
-   // Round 17: how long the boost lasts is a little different each time (8–16 s).
    const cheer=Math.round(CRISIS17.cheerMin+random()*(CRISIS17.cheerMax-CRISIS17.cheerMin));
    resident.encouragedUntil=now()+cheer;resident.cheerAgain=state.lifeElapsed+CHEER_AGAIN;
    resident.mood=unit(resident.mood+R.maxPetMood);
@@ -2281,7 +2341,6 @@ export function createColony(options={}) {
    message='世界球'+(target.fromCommons?'从公仓拿了 ':'用 ')+amount+' 份石料换上新滤料：再点亮时落灰会少一些。';
    notice(message,target,6,targetId);
   }else if(kind==='craft'){
-   // Round 16 (B): 敲敲打打 uses one piece of the wood (or stone) in hand and turns it into 知识.
    const site=siteById(targetId);resource=b.cargo.kind;
    if(--b.cargo.amount<=0)b.cargo=null;
    site.coolAt=state.lifeElapsed+R.toolCooldown;effect(site,'tinker');
@@ -2579,8 +2638,9 @@ export function createColony(options={}) {
    case 'release':state.ball.possessed=0;movement={x:0,z:0};strideSpeeds.delete(state.ball);
     return good(state.ball.cargo?'世界球接过物资，自己走回公仓。':'世界球已恢复自主活动');
    case 'pet':{
-    if(state.lifeElapsed<state.petAfter)return bad('等世界球的呼吸平静再抚摸。');
-    state.petAfter=state.lifeElapsed+R.petInterval;
+    const nearAvg=state.averageNpc&&!state.practice&&distance(state.averageNpc,state.ball)<2.8;
+    if(!nearAvg&&state.lifeElapsed<state.petAfter)return bad('等世界球的呼吸平静再抚摸。');
+    state.petAfter=state.lifeElapsed+(nearAvg?0.25:R.petInterval);
     if(state.ball.possessed>0)state.ball.possessed=Math.max(state.ball.possessed,R.possessIdle);
     state.ball.touchedAt=now();
     // Repeated pets on the world ball in a short span raise soft hearts above it (residents only smile).
@@ -3840,6 +3900,7 @@ export function createColony(options={}) {
  const BUILDING_PURPOSE={
   home:'睡觉、保暖的地方。屋里比外面暖和：冷了、病了的小球，进屋会慢慢好。',
   workshop:'用手里的木料或石料敲敲打打，换成知识。知识用来研究科技。',
+  tree:'既能摘果子（食物）也能拾木料的地方。采集 2 次后会采空，拆除空树再用「📦 投放」放圆形就能长出新果树。',
   garden:'种菜的地方。长好的菜可以采收，存进公仓。浇水能让它长快一点点。',
   commons:'大家共用的仓库：食物、木料、石料都放在这里，要用的时候从这里拿。',
   ore:'采石料的地方。采过之后要歇一会儿才能再采；石料可以存进公仓。',
@@ -3851,7 +3912,14 @@ export function createColony(options={}) {
   if(!site.capacity||site.stock>=site.capacity)return 0;
   let rate=cropRegrowthFactor(state,site,beacons)/KINDS[site.kind].recover;
   if(state.weather?.kind==='rain'&&(site.kind==='garden'||site.kind==='tree'))rate*=1.3;
+  if((site.kind==='tree'||site.kind==='garden')&&state.entities.some(other=>other!==site&&
+    (other.kind==='tree'||other.kind==='garden')&&active(other)&&distance(site,other)<R.pollinationRadius)){
+   const ash=state.energy.pollution*(BACKGROUND_FALLOUT+(1-BACKGROUND_FALLOUT)*beaconExposure(state,site,beacons));
+   rate*=1+(R.pollinationBonus-1)*(1-ash);
+  }
+  if((site.kind==='garden'||site.kind==='tree')&&knows(state,'grafting'))rate*=1.55;
   if(site.kind==='garden'&&(site.wateredUntil||0)>state.lifeElapsed)rate*=1.2;
+  if(site.kind==='grazer'&&knows(state,'husbandry')&&state.residents.some(r=>distance(r,site)<R.noticeRadius))rate*=2.6;
   if(rate<=0)return Infinity;
   return realOf((1-(site.regrowth||0))/rate);
  }
@@ -3891,6 +3959,14 @@ export function createColony(options={}) {
    row('知识',(bag.knowledge??0)+' / '+KNOWLEDGE_CAP);
    info.note='靠近果树可以拾取木料；木料、石料也能从公仓拿。';
    info.actions.push({id:'tech',label:'打开科技树'});
+  }else if(kind==='tree'&&site){
+   const growing=Math.max(0,(site.capacity||0)-(site.stock||0));
+   row('可拾木料/果子',site.depleted?'已采空（走近按 E 拆除）':(site.stock+' 份'),site.depleted?'bad':'good');
+   row('正在生长',site.depleted?'—':(growing+' 份'));
+   row('下一份长好',site.depleted?'已采空':(site.stock>=site.capacity?'已经长满':fmtTime(growthSeconds(site))));
+   if(state.run?.mode==='journey'&&!site.depleted)row('剩余可采次数',Math.max(0,2-(site.harvests||0))+' 次');
+   row('公仓的木料',(bag.wood??0)+' 份');
+   info.note='靠近果树按 E 可拾取木料或摘果子，存进公仓、点亮巨碑或制作雾灯。';
   }else if(kind==='garden'&&site){
    const growing=Math.max(0,site.capacity-site.stock);
    row('正在长的菜',growing+' 株');
@@ -4043,6 +4119,12 @@ export function tr(text){
  out=out.replace(/^⚠ 紧急事件：(.*)$/, (_,r)=>'⚠ Emergency: '+tr(r));
  out=out.replace(/^👉\s*(.*)$/, (_,r)=>'👉 '+tr(r));
  out=out.replace(/^详情\s*·\s*(.*)$/, (_,r)=>'Inspect · '+tr(r));
+ out=out.replace(/^(.+)\s*·\s*还要\s*(\d+)\s*秒$/, (_,a,n)=>tr(a)+' · '+n+'s left');
+ out=out.replace(/^(.+)\s*·\s*还要\s*(\d+)\s*分钟$/, (_,a,n)=>tr(a)+' · '+n+' min left');
+ out=out.replace(/^(.+)\s*·\s*还要\s*很久$/, (_,a)=>tr(a)+' · a long while');
+ out=out.replace(/^它还在长，还要\s*(\d+)\s*秒才能再用。$/, (_,n)=>'Still growing — ready in '+n+'s.');
+ out=out.replace(/^它还在长，还要\s*(\d+)\s*分钟才能再用。$/, (_,n)=>'Still growing — ready in '+n+' min.');
+ out=out.replace(/^它还在长，还要\s*很久才能再用。$/, 'Still growing — it will take a while.');
  out=out.replace(/^(.+)（还要等\s*(\d+)\s*秒）$/, (_,a,n)=>tr(a)+' ('+n+'s)');
  out=out.replace(/^(.+)（还需\s*(\d+)\s*秒）$/, (_,a,n)=>tr(a)+' ('+n+'s)');
  out=out.replace(/^(.+)（(\d+)\s*秒）$/, (_,a,n)=>tr(a)+' ('+n+'s)');
@@ -4202,9 +4284,9 @@ export function tr(text){
    ['暂停','Pause'],['继续','Resume'],['投放','Drop'],['图鉴','Collection'],['足迹画','Trail Art'],['玩法与说明','Guide'],['第一人称','1st Person'],['第三人称','3rd Person'],['正脸','Front'],['背后','Behind'],['锁定','Lock'],['解锁','Unlock'],
    ['正在',''],['已经',''],['已经',''],['快去','Go '],['回到','returned to '],['来到','arrived at '],['离开','left '],['走了','walked '],['休息','resting'],
    ['很开心','feels happy'],['难过','feels sad'],['生病','sick'],['暖和','warm'],['冷','cold'],['饿','hungry'],['饱','full'],['中文','中文'],['小均','Average'],
- ['手里拿着东西 · 先回公仓放下','Hands full · Drop off at Commons'],['果树长果中','Regrowing fruit'],['石料再生中','Regrowing stone'],['苔兽歇息中','Critter resting'],['🧹 拆除空矿（按 E）','🧹 Clear Empty Ore (E)'],['🧹 拆除空树（按 E）','🧹 Clear Empty Tree (E)'],['🧹 拆除空圃（按 E）','🧹 Clear Empty Garden (E)'],['⛏ 已采空 · 走近按 E 拆除','⛏ Empty · Press E to clear'],['🪵 已采空 · 走近按 E 拆除','🪵 Empty · Press E to clear'],['🧺 已采空 · 走近按 E 拆除','🧺 Empty · Press E to clear'],
+ ['手里拿着东西 · 先回公仓放下','Hands full · Drop off at Commons'],['手里已经拿着东西了，先回公仓放下吧。','Your hands are full — drop it off at the Commons first.'],['果树长果中','Regrowing fruit'],['石料再生中','Regrowing stone'],['苔兽歇息中','Critter resting'],['🧹 拆除空矿（按 E）','🧹 Clear Empty Ore (E)'],['🧹 拆除空树（按 E）','🧹 Clear Empty Tree (E)'],['🧹 拆除空圃（按 E）','🧹 Clear Empty Garden (E)'],['⛏ 已采空 · 走近按 E 拆除','⛏ Empty · Press E to clear'],['🪵 已采空 · 走近按 E 拆除','🪵 Empty · Press E to clear'],['🧺 已采空 · 走近按 E 拆除','🧺 Empty · Press E to clear'],
  ['圆物','Circle'],['圆形','Circle'],['长条','Bar'],['方块','Block'],['巨碑物块','Monolith'],['找小均聊一聊','Chat with Average'],
- ['岛上矿脊已采空！请点右上角「📦 投放」放「▬ 长条」开出新矿脊来采石料','All Ore Ridges depleted! Open 📦 Drop and place a ▬ Bar to spawn a new Ore Ridge.'],['聊聊由来（小均）','Ask Origin (Average)'],['拾取画作碎片','Collect Sketch Fragment'],
+ ['岛上矿脊已采空！请点右上角「📦 投放」放「▬ 长条」开出新矿脊来采石料','All Ore Ridges depleted! Open 📦 Drop and place a ▬ Bar to spawn a new Ore Ridge.'],['聊聊由来（小均）','Ask Origin (Average)'],['找小均聊一聊','Chat with Average'],['🤚 摸摸小均','🤚 Pet Average'],['🦈 戳戳小鲨鱼','🦈 Boop Plush Shark'],['🎶 一起转圈圈','🎶 Spin & Dance'],['🌸 送小花给小均','🌸 Give Flower to Average'],['🍎 分享果子给小均','🍎 Share Fruit with Average'],['拾取画作碎片','Collect Sketch Fragment'],['既能摘果子（食物）也能拾木料的地方。采集 2 次后会采空，拆除空树再用「📦 投放」放圆形就能长出新果树。','Produces both fruit (food) and wood. Depletes after 2 harvests; clear it and drop a Circle in 📦 Drop to grow a new tree.'],['可拾木料/果子','Wood / Fruit'],['已采空（走近按 E 拆除）','Empty (Press E to clear)'],['正在生长','Regrowing'],['下一份长好','Next Ready'],['剩余可采次数','Harvests Left'],['公仓的木料','Wood in Commons'],['靠近果树按 E 可拾取木料或摘果子，存进公仓、点亮巨碑或制作雾灯。','Press E near a Fruit Tree to gather wood or fruit for Commons, Monolith, or Fog Lanterns.'],
  ['投放落点旁飘落了一张「平均值小球」的画作碎片！走近去拾取吧。','A sketch fragment of Average Ball drifted down beside your drop! Walk over to collect it.'],
  ['共鸣仪式完成！一圈暖光平息了危机。','Resonance ritual complete! A warm ring of light calmed the crisis.'],
  ['先去矿脊采石料（矿脊在岛边），再放到巨碑脚下','Mine Stone at the Ore Ridge first, then place it by the Monolith'],
