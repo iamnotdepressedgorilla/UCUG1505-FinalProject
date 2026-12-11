@@ -1398,6 +1398,7 @@ export async function createDiorama(models){
     updateStage(state,clock);
     updateFamilyFinale(state,clock);
     updateAverageAndFragments(state,clock);
+    updateResonancePurify(b,clock);
   }
 
   // ── Weather, storm damage, beds and knowledge ──
@@ -2440,13 +2441,13 @@ export async function createDiorama(models){
     const cv=document.createElement('canvas');cv.width=1024;cv.height=512;
     const g=cv.getContext('2d');
     const grd=g.createLinearGradient(0,0,0,512);
-    grd.addColorStop(0,'#d7f1e4');grd.addColorStop(.52,'#c8e7ea');grd.addColorStop(1,'#d2c9e6');
+    grd.addColorStop(0,'#d9f2e6');grd.addColorStop(.52,'#c9e8eb');grd.addColorStop(1,'#d4cae8');
     g.fillStyle=grd;g.fillRect(0,0,1024,512);
-    // Soft sage-green wavy watermelon stripes (gentle around sides/back/top, lighter over front face u≈0.25)
+    // Soft sage-green wavy watermelon stripes (gentle around sides/back/top, delicate over front face u≈0.25)
     g.lineCap='round';
     for(let x=24;x<1024;x+=78){
       const nearFront=Math.abs(x-256)<135;
-      g.strokeStyle=nearFront?'rgba(130,185,142,0.16)':'rgba(122,178,136,0.42)';
+      g.strokeStyle=nearFront?'rgba(130,185,142,0.14)':'rgba(122,178,136,0.40)';
       g.lineWidth=nearFront?10:16;
       g.beginPath();
       for(let y=0;y<=512;y+=16){
@@ -2459,131 +2460,208 @@ export async function createDiorama(models){
     const low=g.createLinearGradient(0,340,0,512);
     low.addColorStop(0,'rgba(148,138,176,0)');low.addColorStop(1,'rgba(138,128,166,0.22)');
     g.fillStyle=low;g.fillRect(0,340,1024,172);
+    // Soft watercolor rosy cheek blushes with delicate diagonal hatch lines right on front face (u=0.25)
+    for(const cx of [190,322]){
+      const cy=272;
+      const bg=g.createRadialGradient(cx,cy,4,cx,cy,32);
+      bg.addColorStop(0,'rgba(244,150,158,0.82)');
+      bg.addColorStop(0.65,'rgba(244,158,165,0.48)');
+      bg.addColorStop(1,'rgba(244,158,165,0)');
+      g.fillStyle=bg;g.beginPath();g.ellipse(cx,cy,32,22,0,0,Math.PI*2);g.fill();
+      g.strokeStyle='rgba(232,118,128,0.55)';g.lineWidth=2.2;
+      for(let k=-14;k<=14;k+=7){
+        g.beginPath();g.moveTo(cx+k-4,cy+7);g.lineTo(cx+k+4,cy-7);g.stroke();
+      }
+    }
     const tex=new T.CanvasTexture(cv);if('colorSpace' in tex)tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;return tex;
   }
 
   function buildAverageNpc(){
     const root=new T.Group();root.name='平均值小球';
-    const r=BODY_RADIUS.resident*1.12;
+    const r=BODY_RADIUS.resident*1.16;
     const body=new T.Group();body.position.y=r;root.add(body);
-    // Plump pastel body sphere (matches artwork's soft mint-aqua-lavender sphere)
+    // Plump, chubby chibi sphere (rx=1.08, ry=0.94, rz=1.0) matching the soft hand-drawn silhouette
+    const RX=1.08,RY=0.94,RZ=1.0;
     const skinMat=new T.MeshLambertMaterial({map:makeAverageSkinTexture()});
     const sphere=new T.Mesh(new T.SphereGeometry(r,36,28),skinMat);
-    sphere.scale.set(1.06,0.96,1.0);body.add(sphere);
-    // Subtle warm outline so 小均 pops crisply against snow or grass
-    const rim=new T.Mesh(sphere.geometry,new T.MeshBasicMaterial({color:0x7d8a82,side:T.BackSide}));
-    rim.scale.set(1.09,0.99,1.03);rim.renderOrder=-1;body.add(rim);
+    sphere.scale.set(RX,RY,RZ);body.add(sphere);
+    // Subtle warm sketch outline so 小均 pops crisply like the hand-drawn art
+    const rim=new T.Mesh(sphere.geometry,new T.MeshBasicMaterial({color:0x6d7570,side:T.BackSide}));
+    rim.scale.set(RX+0.028,RY+0.028,RZ+0.028);rim.renderOrder=-1;body.add(rim);
 
-    // ── Crisp, wide-set 3D Facial Features (ZERO blurry decal, ZERO squishing!) ──
-    const darkMat=new T.MeshBasicMaterial({color:0x241f1e});
-    const browMat=new T.MeshBasicMaterial({color:0x3e3a38});
+    // Helper: place any facial feature cleanly OUTSIDE the ellipsoid surface so NOTHING is ever buried!
+    const surfPt=(nx,ny,lift=0.032)=>{
+      const nz=Math.sqrt(Math.max(0.06,1-nx*nx-ny*ny));
+      return {
+        x:nx*r*RX*(1+lift),
+        y:ny*r*RY*(1+lift),
+        z:nz*r*RZ*(1+lift),
+        ry:Math.atan2(nx,nz),
+        rx:-Math.atan2(ny,nz)*0.7
+      };
+    };
+
+    const darkMat=new T.MeshBasicMaterial({color:0x231d1c});
+    const browMat=new T.MeshBasicMaterial({color:0x423a38});
     const whiteMat=new T.MeshBasicMaterial({color:0xffffff});
-    const blushMat=new T.MeshBasicMaterial({color:0xf4a4a8});
-    const tongueMat=new T.MeshBasicMaterial({color:0xf39ca5});
-    const whiskerMat=new T.MeshBasicMaterial({color:0x4f5a55});
+    const blushMat=new T.MeshBasicMaterial({color:0xf498a2,transparent:true,opacity:0.86,depthWrite:false});
+    const blushHatchMat=new T.MeshBasicMaterial({color:0xe47482});
+    const tongueMat=new T.MeshBasicMaterial({color:0xf392a0});
+    const whiskerMat=new T.MeshBasicMaterial({color:0x4b5450});
 
-    // Wide-set glossy dark oval eyes + crisp white catchlights
+    // 4 Expressive Eye States (Open / Happy ^ ^ / Surprised O O / Shy ◡ ◡)
     const eyesOpen=new T.Group();
     const eyesHappy=new T.Group();eyesHappy.visible=false;
-    for(const sx of [-1,1]){
-      const eg=new T.Group();eg.position.set(sx*r*.35,r*.14,r*.91);eg.rotation.y=sx*.32;
-      const eye=new T.Mesh(new T.SphereGeometry(r*.092,16,14),darkMat);
-      eye.scale.set(0.86,1.12,0.52);eg.add(eye);
-      const hi=new T.Mesh(new T.SphereGeometry(r*.030,10,8),whiteMat);
-      hi.position.set(-r*.024,r*.036,r*.042);eg.add(hi);
-      eyesOpen.add(eg);
-      // Happy ^ ^ curved eye arcs for smiling/petted expressions
-      const arc=new T.Mesh(new T.TorusGeometry(r*.085,r*.020,8,16,Math.PI),darkMat);
-      arc.position.set(sx*r*.35,r*.12,r*.93);arc.rotation.y=sx*.32;
-      eyesHappy.add(arc);
-      // Thin curved eyebrows sitting cleanly well ABOVE each eye
-      const brow=new T.Mesh(new T.TorusGeometry(r*.085,r*.014,6,14,Math.PI*.72),browMat);
-      brow.position.set(sx*r*.35,r*.33,r*.88);brow.rotation.set(-0.18,sx*.32,Math.PI*.14);
-      body.add(brow);
-      // Soft rosy oval cheek blush positioned OUTSIDE & BELOW each eye (airy & balanced)
-      const blush=new T.Mesh(new T.SphereGeometry(r*.11,14,10),blushMat);
-      blush.scale.set(1.22,0.72,0.22);blush.position.set(sx*r*.53,-r*.04,r*.82);blush.rotation.y=sx*.52;
-      body.add(blush);
-      // 3 delicate cat whiskers on each side
-      for(const [wy,ang] of [[r*.03,0.12],[-r*.03,0],[-r*.09,-0.12]]){
-        const w=new T.Mesh(new T.CylinderGeometry(r*.010,r*.010,r*.24,6),whiskerMat);
-        w.rotation.z=Math.PI/2+sx*ang;w.rotation.y=sx*.58;
-        w.position.set(sx*r*.74,wy,r*.68);
-        body.add(w);
-      }
-    }
-    body.add(eyesOpen);body.add(eyesHappy);
+    const eyesSurprised=new T.Group();eyesSurprised.visible=false;
+    const eyesShy=new T.Group();eyesShy.visible=false;
 
-    // Cute centered :3 cat smile + tiny pink tongue
-    const mouthG=new T.Group();mouthG.position.set(0,-r*.03,r*.96);
     for(const sx of [-1,1]){
-      const mArc=new T.Mesh(new T.TorusGeometry(r*.068,r*.016,8,14,Math.PI*.92),darkMat);
-      mArc.position.set(sx*r*.062,0,0);mArc.rotation.z=Math.PI*1.04;
-      mouthG.add(mArc);
+      const ep=surfPt(sx*0.33,0.12,0.025);
+      // Open: big glossy dark chibi eyes + dual white catchlights
+      const eg=new T.Group();eg.position.set(ep.x,ep.y,ep.z);eg.rotation.set(ep.rx,ep.ry,0);
+      const eye=new T.Mesh(new T.SphereGeometry(r*0.095,16,14),darkMat);
+      eye.scale.set(0.92,1.12,0.42);eg.add(eye);
+      const hi1=new T.Mesh(new T.SphereGeometry(r*0.032,10,8),whiteMat);
+      hi1.position.set(-r*0.026,r*0.036,r*0.038);eg.add(hi1);
+      const hi2=new T.Mesh(new T.SphereGeometry(r*0.014,8,6),whiteMat);
+      hi2.position.set(r*0.026,-r*0.030,r*0.036);eg.add(hi2);
+      eyesOpen.add(eg);
+
+      // Happy ^ ^ curved eye arcs
+      const hp=surfPt(sx*0.33,0.11,0.032);
+      const hArc=new T.Mesh(new T.TorusGeometry(r*0.082,r*0.021,8,16,Math.PI),darkMat);
+      hArc.position.set(hp.x,hp.y,hp.z);hArc.rotation.set(hp.rx,hp.ry,0);
+      eyesHappy.add(hArc);
+
+      // Surprised O O big starry eyes
+      const sp=surfPt(sx*0.33,0.13,0.028);
+      const sRing=new T.Mesh(new T.TorusGeometry(r*0.085,r*0.022,8,18),darkMat);
+      sRing.position.set(sp.x,sp.y,sp.z);sRing.rotation.set(sp.rx,sp.ry,0);
+      eyesSurprised.add(sRing);
+
+      // Shy ◡ ◡ gentle smiling arcs (curved downward)
+      const shyArc=new T.Mesh(new T.TorusGeometry(r*0.078,r*0.019,8,16,Math.PI),darkMat);
+      shyArc.position.set(hp.x,hp.y+r*0.04,hp.z);shyArc.rotation.set(hp.rx,hp.ry,Math.PI);
+      eyesShy.add(shyArc);
+
+      // Delicate arched eyebrows cleanly above each eye
+      const bp=surfPt(sx*0.33,0.34,0.028);
+      const brow=new T.Mesh(new T.TorusGeometry(r*0.072,r*0.013,6,14,Math.PI*0.72),browMat);
+      brow.position.set(bp.x,bp.y,bp.z);brow.rotation.set(bp.rx-0.1,bp.ry,Math.PI*0.14);
+      body.add(brow);
+
+      // Crisp 3D Rosy Cheek Blush + diagonal hatch strokes outside & below each eye!
+      const cp=surfPt(sx*0.52,-0.04,0.020);
+      const blushG=new T.Group();blushG.position.set(cp.x,cp.y,cp.z);blushG.rotation.set(cp.rx,cp.ry,0);
+      const blush=new T.Mesh(new T.SphereGeometry(r*0.115,14,10),blushMat);
+      blush.scale.set(1.25,0.78,0.18);blushG.add(blush);
+      for(const hx of [-r*0.045,0,r*0.045]){
+        const ht=new T.Mesh(new T.CylinderGeometry(r*0.008,r*0.008,r*0.07,6),blushHatchMat);
+        ht.position.set(hx,0,r*0.024);ht.rotation.z=-0.38;blushG.add(ht);
+      }
+      body.add(blushG);
+
+      // 3 crisp cat whiskers on each cheek
+      const wp=surfPt(sx*0.72,-0.02,0.025);
+      const wg=new T.Group();wg.position.set(wp.x,wp.y,wp.z);wg.rotation.set(wp.rx,wp.ry,0);
+      for(const [wy,ang] of [[r*0.055,0.18],[0,0],[-r*0.055,-0.18]]){
+        const w=new T.Mesh(new T.CylinderGeometry(r*0.009,r*0.009,r*0.24,6),whiskerMat);
+        w.rotation.z=Math.PI/2+sx*ang;w.position.set(sx*r*0.05,wy,0);wg.add(w);
+      }
+      body.add(wg);
     }
-    const tongue=new T.Mesh(new T.SphereGeometry(r*.060,12,10),tongueMat);
-    tongue.scale.set(1.0,1.08,0.45);tongue.position.set(0,-r*.052,-r*.008);
-    mouthG.add(tongue);
-    body.add(mouthG);
+    body.add(eyesOpen);body.add(eyesHappy);body.add(eyesSurprised);body.add(eyesShy);
+
+    // Adorable :3 cat smile + open pink tongue (clearly outside the sphere surface!)
+    const mp=surfPt(0,-0.03,0.038);
+    const mouthHappy=new T.Group();mouthHappy.position.set(mp.x,mp.y,mp.z);mouthHappy.rotation.set(mp.rx,mp.ry,0);
+    for(const sx of [-1,1]){
+      const mArc=new T.Mesh(new T.TorusGeometry(r*0.064,r*0.017,8,16,Math.PI*0.95),darkMat);
+      mArc.position.set(sx*r*0.060,r*0.02,r*0.01);mArc.rotation.z=Math.PI*1.02;
+      mouthHappy.add(mArc);
+    }
+    const tongueRim=new T.Mesh(new T.SphereGeometry(r*0.074,12,10),darkMat);
+    tongueRim.scale.set(1.05,1.10,0.28);tongueRim.position.set(0,-r*0.048,-r*0.004);
+    mouthHappy.add(tongueRim);
+    const tongue=new T.Mesh(new T.SphereGeometry(r*0.062,12,10),tongueMat);
+    tongue.scale.set(1.0,1.05,0.34);tongue.position.set(0,-r*0.046,r*0.008);
+    mouthHappy.add(tongue);
+    body.add(mouthHappy);
+
+    // Surprised 'o' mouth
+    const mouthO=new T.Mesh(new T.TorusGeometry(r*0.052,r*0.016,8,16),darkMat);
+    mouthO.position.set(mp.x,mp.y-r*0.02,mp.z);mouthO.rotation.set(mp.rx,mp.ry,0);mouthO.visible=false;
+    body.add(mouthO);
 
     // Soft pastel bear ears (harmonizing mint outer + soft pink inner)
-    const earOuter=new T.MeshLambertMaterial({color:0xe0efe7});
-    const earInner=new T.MeshLambertMaterial({color:0xf6d4dc});
+    const earOuter=new T.MeshLambertMaterial({color:0xe2f0e8});
+    const earInner=new T.MeshLambertMaterial({color:0xf7d2dc});
     const ears=[];
     for(const sx of [-1,1]){
-      const eg=new T.Group();eg.position.set(sx*r*.66,r*.73,0);eg.rotation.z=-sx*.38;
-      const out=new T.Mesh(new T.SphereGeometry(r*.26,16,14),earOuter);out.scale.set(1,1,.58);eg.add(out);
-      const inn=new T.Mesh(new T.SphereGeometry(r*.16,14,12),earInner);inn.scale.set(1,1,.45);inn.position.z=r*.08;eg.add(inn);
+      const eg=new T.Group();eg.position.set(sx*r*0.66,r*0.72,0);eg.rotation.z=-sx*0.38;
+      const out=new T.Mesh(new T.SphereGeometry(r*0.26,16,14),earOuter);out.scale.set(1,1,0.58);eg.add(out);
+      const inn=new T.Mesh(new T.SphereGeometry(r*0.16,14,12),earInner);inn.scale.set(1,1,0.45);inn.position.z=r*0.08;eg.add(inn);
       body.add(eg);ears.push(eg);
     }
     // Denim-blue ribbon bow pinned near left ear
-    const bowMat=new T.MeshLambertMaterial({color:0x6786b0});
-    const bow=new T.Group();bow.position.set(-r*.48,r*.78,r*.32);bow.rotation.set(0.18,0.32,0.42);
+    const bowMat=new T.MeshLambertMaterial({color:0x6686b2});
+    const bow=new T.Group();bow.position.set(-r*0.48,r*0.77,r*0.32);bow.rotation.set(0.18,0.32,0.42);
     for(const sx of [-1,1]){
-      const wing=new T.Mesh(new T.ConeGeometry(r*.115,r*.21,10),bowMat);
-      wing.rotation.z=sx*Math.PI/2;wing.position.x=sx*r*.09;bow.add(wing);
+      const wing=new T.Mesh(new T.ConeGeometry(r*0.12,r*0.22,10),bowMat);
+      wing.rotation.z=sx*Math.PI/2;wing.position.x=sx*r*0.095;bow.add(wing);
     }
-    bow.add(new T.Mesh(new T.SphereGeometry(r*.068,10,10),bowMat));
+    bow.add(new T.Mesh(new T.SphereGeometry(r*0.070,10,10),bowMat));
     body.add(bow);
 
-    // Curly green vine + 2-leaf sprout + tiny warm orange blossom on top
-    const sproutG=new T.Group();sproutG.position.set(0,r*.95,0);
+    // Curly green vine + 2-leaf sprout + 5-petal warm orange blossom on top
+    const sproutG=new T.Group();sproutG.position.set(0,r*0.93,0);
     const stemMat=new T.MeshLambertMaterial({color:0x6ea66e});
-    const vine=new T.Mesh(new T.TorusGeometry(r*.10,r*.022,8,16,Math.PI*1.65),stemMat);
-    vine.position.set(-r*.09,r*.10,0);vine.rotation.z=0.5;sproutG.add(vine);
-    const stem=new T.Mesh(new T.CylinderGeometry(r*.022,r*.028,r*.28,8),stemMat);
-    stem.position.set(r*.10,r*.12,0);stem.rotation.z=-0.18;sproutG.add(stem);
+    const vine=new T.Mesh(new T.TorusGeometry(r*0.105,r*0.022,8,16,Math.PI*1.65),stemMat);
+    vine.position.set(-r*0.09,r*0.10,0);vine.rotation.z=0.5;sproutG.add(vine);
+    const stem=new T.Mesh(new T.CylinderGeometry(r*0.022,r*0.028,r*0.28,8),stemMat);
+    stem.position.set(r*0.10,r*0.12,0);stem.rotation.z=-0.18;sproutG.add(stem);
     const leafMat=new T.MeshLambertMaterial({color:0x8bc37c});
     for(const sx of [-1,1]){
-      const lf=new T.Mesh(new T.SphereGeometry(r*.105,12,10),leafMat);
-      lf.scale.set(1.4,0.45,0.7);lf.position.set(r*.10+sx*r*.11,r*.18,0);lf.rotation.z=sx*.45;sproutG.add(lf);
+      const lf=new T.Mesh(new T.SphereGeometry(r*0.105,12,10),leafMat);
+      lf.scale.set(1.4,0.45,0.7);lf.position.set(r*0.10+sx*r*0.11,r*0.18,0);lf.rotation.z=sx*0.45;sproutG.add(lf);
     }
-    const blossom=new T.Mesh(new T.SphereGeometry(r*.11,12,10),new T.MeshLambertMaterial({color:0xf5a45d}));
-    blossom.scale.set(1.15,0.72,1.15);blossom.position.set(r*.15,r*.29,0);sproutG.add(blossom);
+    const flowerG=new T.Group();flowerG.position.set(r*0.15,r*0.30,0);flowerG.rotation.x=0.35;
+    const petalMat=new T.MeshLambertMaterial({color:0xf6a35b});
+    for(let k=0;k<5;k++){
+      const ang=k*(Math.PI*2/5);
+      const pt=new T.Mesh(new T.SphereGeometry(r*0.055,10,8),petalMat);
+      pt.scale.set(1.15,0.65,0.85);
+      pt.position.set(Math.cos(ang)*r*0.068,Math.sin(ang)*r*0.068,0);
+      flowerG.add(pt);
+    }
+    flowerG.add(new T.Mesh(new T.SphereGeometry(r*0.042,10,8),new T.MeshLambertMaterial({color:0xffe07d})));
+    sproutG.add(flowerG);
     body.add(sproutG);
 
-    // Cute smiling blue-grey plush shark hugged on its tummy!
-    const shark=new T.Group();shark.position.set(0,-r*.30,r*.90);shark.rotation.set(0.14,0.18,0.28);
+    // Cute tilted blue-grey plush shark hugged on lower tummy (never covering the :3 mouth!)
+    const shark=new T.Group();shark.position.set(0,-r*0.39,r*0.95);shark.rotation.set(0.22,0.16,0.44);
     const sharkMat=new T.MeshLambertMaterial({color:0x8eb1c9});
     const sharkBelly=new T.MeshLambertMaterial({color:0xf5f8fb});
-    const sBody=new T.Mesh(new T.SphereGeometry(r*.24,16,14),sharkMat);sBody.scale.set(1.55,0.78,0.68);shark.add(sBody);
-    const sBel=new T.Mesh(new T.SphereGeometry(r*.20,14,12),sharkBelly);sBel.scale.set(1.35,0.52,0.62);sBel.position.set(0,-r*.06,r*.04);shark.add(sBel);
-    const fin=new T.Mesh(new T.ConeGeometry(r*.09,r*.20,8),sharkMat);fin.position.set(-r*.02,r*.18,0);fin.rotation.z=0.35;shark.add(fin);
-    const tail=new T.Mesh(new T.ConeGeometry(r*.12,r*.22,8),sharkMat);tail.position.set(-r*.38,0,0);tail.rotation.z=-Math.PI/2;shark.add(tail);
-    const sEye=new T.Mesh(new T.SphereGeometry(r*.032,8,8),darkMat);sEye.position.set(r*.22,r*.04,r*.14);shark.add(sEye);
+    const sBody=new T.Mesh(new T.SphereGeometry(r*0.23,16,14),sharkMat);sBody.scale.set(1.55,0.78,0.68);shark.add(sBody);
+    const sBel=new T.Mesh(new T.SphereGeometry(r*0.19,14,12),sharkBelly);sBel.scale.set(1.35,0.52,0.62);sBel.position.set(0,-r*0.06,r*0.04);shark.add(sBel);
+    const fin=new T.Mesh(new T.ConeGeometry(r*0.088,r*0.19,8),sharkMat);fin.position.set(-r*0.02,r*0.17,0);fin.rotation.z=0.35;shark.add(fin);
+    const pec=new T.Mesh(new T.ConeGeometry(r*0.065,r*0.14,8),sharkMat);pec.position.set(r*0.04,-r*0.08,r*0.12);pec.rotation.z=-2.2;shark.add(pec);
+    const tail=new T.Mesh(new T.ConeGeometry(r*0.12,r*0.22,8),sharkMat);tail.position.set(-r*0.37,0,0);tail.rotation.z=-Math.PI/2;shark.add(tail);
+    const sEye=new T.Mesh(new T.SphereGeometry(r*0.032,8,8),darkMat);sEye.position.set(r*0.21,r*0.04,r*0.13);shark.add(sEye);
+    const sBlush=new T.Mesh(new T.SphereGeometry(r*0.032,8,8),blushMat);sBlush.scale.set(1.2,0.7,0.4);sBlush.position.set(r*0.18,-r*0.02,r*0.13);shark.add(sBlush);
     body.add(shark);
 
-    // Two tiny hugging arms
+    // Two tiny hugging arms wrapping around the plush shark
     const armMat=new T.MeshLambertMaterial({color:0xc9e2e3});
     for(const sx of [-1,1]){
-      const arm=new T.Mesh(new T.SphereGeometry(r*.12,12,10),armMat);
-      arm.scale.set(1.4,0.75,0.8);arm.position.set(sx*r*.35,-r*.30,r*.80);arm.rotation.y=-sx*.45;body.add(arm);
+      const arm=new T.Mesh(new T.SphereGeometry(r*0.115,12,10),armMat);
+      arm.scale.set(1.4,0.75,0.8);arm.position.set(sx*r*0.34,-r*0.38,r*0.82);arm.rotation.y=-sx*0.45;body.add(arm);
     }
     // Two cute stubby feet
     const feet=[];
     for(const sx of [-1,1]){
-      const ft=new T.Mesh(new T.SphereGeometry(r*.13,12,10),armMat);
-      ft.scale.set(1.1,0.55,1.25);ft.position.set(sx*r*.34,-r*.88,r*.14);body.add(ft);feet.push(ft);
+      const ft=new T.Mesh(new T.SphereGeometry(r*0.13,12,10),armMat);
+      ft.scale.set(1.1,0.55,1.25);ft.position.set(sx*r*0.34,-r*0.86,r*0.14);body.add(ft);feet.push(ft);
     }
 
     // Crisp floating name label (registered in labelSprites() so lenses draws razor-sharp HTML text!)
@@ -2596,10 +2674,82 @@ export async function createDiorama(models){
 
     shadow(root,r*1.08);
     scene.add(root);
-    return {root,body,lbl,speechBubble,eyesOpen,eyesHappy,ears,sproutG,feet,r,lastX:0,lastZ:0,hopStart:-Infinity,seenHopAt:-10,bubbleText:''};
+    return {root,body,lbl,speechBubble,eyesOpen,eyesHappy,eyesSurprised,eyesShy,mouthHappy,mouthO,ears,sproutG,feet,r,lastX:0,lastZ:0,hopStart:-Infinity,seenHopAt:-10,bubbleText:''};
   }
 
-  function makeFragmentCardMesh(){
+  // ── 共鸣暖光「净化世界」光效 (Expanding Golden Dome + Shockwaves + Light Beam + Motes) ──
+  let resRig=null;
+  function buildResonanceRig(){
+    const g=new T.Group();g.name='共鸣暖光净化特效';g.visible=false;
+    const domeMat=new T.MeshBasicMaterial({color:0xffe49a,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    const dome=new T.Mesh(new T.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*0.52),domeMat);
+    g.add(dome);
+    const ring1Mat=new T.MeshBasicMaterial({color:0xfff6cf,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    const ring1=new T.Mesh(new T.RingGeometry(0.84,1.0,48),ring1Mat);ring1.rotation.x=-Math.PI/2;ring1.position.y=0.06;g.add(ring1);
+    const ring2Mat=new T.MeshBasicMaterial({color:0xffcf6e,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    const ring2=new T.Mesh(new T.RingGeometry(0.76,0.92,48),ring2Mat);ring2.rotation.x=-Math.PI/2;ring2.position.y=0.08;g.add(ring2);
+    const beamMat=new T.MeshBasicMaterial({color:0xfff1ba,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    const beam=new T.Mesh(new T.CylinderGeometry(0.45,1.2,14,20,1,true),beamMat);beam.position.y=7;g.add(beam);
+    const motes=[];
+    const moteGeo=new T.SphereGeometry(0.11,8,6);
+    for(let i=0;i<26;i++){
+      const mm=new T.MeshBasicMaterial({color:i%2?0xfff6d2:0xffd878,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+      const m=new T.Mesh(moteGeo,mm);
+      const ang=(i/26)*Math.PI*2+(i%3)*0.3;
+      g.add(m);
+      motes.push({mesh:m,mat:mm,ang,rad:1.6+(i%5)*1.4,spd:1.4+(i%4)*0.45,yOff:(i%6)*0.35});
+    }
+    scene.add(g);
+    return {g,dome,domeMat,ring1,ring1Mat,ring2,ring2Mat,beam,beamMat,motes,seenFxId:-1,start:-Infinity};
+  }
+  function updateResonancePurify(b,clock){
+    if(!b?.fx||b.fx.kind!=='pulse'){
+      if(resRig&&clock-resRig.start>2.8)resRig.g.visible=false;
+      return;
+    }
+    if(!resRig)resRig=buildResonanceRig();
+    if(b.fx.id!==resRig.seenFxId){
+      resRig.seenFxId=b.fx.id;
+      resRig.start=clock;
+      resRig.g.position.set(b.x||0,0,b.z||0);
+      resRig.g.visible=true;
+    }
+    const age=clock-resRig.start;
+    const span=2.8;
+    if(age<0||age>span){resRig.g.visible=false;return;}
+    const p=age/span;
+    const easeOut=1-Math.pow(1-p,3);
+    const fade=Math.sin(Math.min(1,p*1.15)*Math.PI)*(1-p*0.45);
+    resRig.g.visible=true;
+    // Expanding golden purification dome
+    const dR=0.8+easeOut*17.5;
+    resRig.dome.scale.set(dR,dR*0.62,dR);
+    resRig.domeMat.opacity=0.28*fade;
+    // Twin shockwaves
+    const r1=0.6+easeOut*19.0;
+    resRig.ring1.scale.setScalar(r1);
+    resRig.ring1Mat.opacity=0.72*(1-p);
+    const p2=Math.max(0,(age-0.25)/(span-0.25));
+    const r2=0.5+(1-Math.pow(1-p2,2.5))*16.0;
+    resRig.ring2.scale.setScalar(r2);
+    resRig.ring2Mat.opacity=0.55*(1-p2);
+    // Warm pillar of light
+    const bw=0.5+Math.sin(p*Math.PI)*1.15;
+    resRig.beam.scale.set(bw,1,bw);
+    resRig.beamMat.opacity=0.34*(1-p);
+    // Rising golden motes
+    for(const m of resRig.motes){
+      const mr=m.rad*(0.4+easeOut*1.65);
+      m.mesh.position.set(Math.cos(m.ang+p*0.6)*mr,0.2+p*4.8+m.yOff,Math.sin(m.ang+p*0.6)*mr);
+      m.mat.opacity=0.85*fade;
+    }
+    // Bathe the whole world in warm golden purification light during the burst
+    const boost=Math.sin(Math.min(1,p)*Math.PI);
+    hemi.intensity=Math.max(hemi.intensity,2.15+boost*1.15);
+    sun.intensity=Math.max(sun.intensity,2.05+boost*1.05);
+  }
+
+    function makeFragmentCardMesh(){
     const g=new T.Group();
     const frame=new T.Mesh(new T.BoxGeometry(0.42,0.50,0.04),new T.MeshLambertMaterial({color:0xfffaf0}));
     frame.position.y=0.42;g.add(frame);
@@ -2642,12 +2792,18 @@ export async function createDiorama(models){
         rig.feet[0].position.z=rig.r*.14+sw;rig.feet[1].position.z=rig.r*.14-sw;
       }
       if(rig.sproutG)rig.sproutG.rotation.z=Math.sin(clock*3.6)*0.11;
-      // Expressions: happy ^ ^ eyes when smiling/petted, natural periodic blinking otherwise
+      // Expressions: Happy (^ ^), Surprised (O O + o mouth), Shy (◡ ◡), Curious, plus natural blinking!
       const emKind=av.emote&&av.emote.until>state.lifeElapsed?av.emote.kind:null;
-      const happyEyes=emKind==='happy'||emKind==='love';
-      const blink=!happyEyes&&(clock%4.4)>4.26;
-      if(rig.eyesOpen)rig.eyesOpen.visible=!happyEyes&&!blink;
-      if(rig.eyesHappy)rig.eyesHappy.visible=happyEyes||blink;
+      const isHappy=emKind==='happy'||emKind==='love';
+      const isSurprised=emKind==='surprised';
+      const isShy=emKind==='shy';
+      const blink=!isHappy&&!isSurprised&&!isShy&&(clock%4.4)>4.26;
+      if(rig.eyesOpen)rig.eyesOpen.visible=!isHappy&&!isSurprised&&!isShy&&!blink;
+      if(rig.eyesHappy)rig.eyesHappy.visible=isHappy||blink;
+      if(rig.eyesSurprised)rig.eyesSurprised.visible=isSurprised;
+      if(rig.eyesShy)rig.eyesShy.visible=isShy;
+      if(rig.mouthHappy)rig.mouthHappy.visible=!isSurprised;
+      if(rig.mouthO)rig.mouthO.visible=isSurprised;
       // Hearts when petted
       if(av.hearts)launchHearts('average-npc',av.hearts,rig.body,rig.r,clock);
       // Crisp name tag & speech/emote bubble

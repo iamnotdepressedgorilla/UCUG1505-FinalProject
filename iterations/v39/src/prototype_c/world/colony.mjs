@@ -1899,6 +1899,8 @@ export function createColony(options={}) {
     if(!isJourney&&site.kind==='workshop'&&ball.cargo.kind!=='food'){
      const bench={x:site.x-.31,z:site.z-.39};
      if(reachable(bench)){const what='敲敲打打（'+(state.resources.knowledge>=KNOWLEDGE_CAP?'知识已满':'知识↑')+'）';if(ready)offer('craft',site.id,what,bench);else waitOffer('craft',site,'敲敲打打',bench);}
+    }else if(['tree','ore','garden','grazer'].includes(site.kind)&&distance(ball,site)<site.radius+HAND_REACH+0.45){
+     waitOffer('cargoFull',site,'手里拿着东西 · 先回公仓放下',site);
     }
     continue;
    }
@@ -1908,18 +1910,25 @@ export function createColony(options={}) {
     const bench={x:site.x-.31,z:site.z-.39};
     if(reachable(bench)){if(ready)offer('tinker',site.id,'敲敲打打（'+(state.resources.knowledge>=KNOWLEDGE_CAP?'知识已满':'知识↑')+'）',bench);else waitOffer('tinker',site,'敲敲打打',bench);}
    }
-   if(site.stock<1)continue;
    const span=distance(ball,site),def=KINDS[site.kind];
-   if(span>site.radius+HAND_REACH+HAND_RADIUS*2)continue;
+   if(span>site.radius+HAND_REACH+HAND_RADIUS*2+0.25)continue;
+   if(site.stock<1){
+    if(['tree','ore','grazer'].includes(site.kind)){
+     const wLbl=site.kind==='tree'?'果树长果中':site.kind==='ore'?'石料再生中':'苔兽歇息中';
+     waitOffer('regrowing',site,wLbl,site);
+    }
+    continue;
+   }
    let point;
    if(site.kind==='garden'){
     // The planted beds are reached from the central aisle or its front entrance.
     point={x:site.x-.22,z:clamp(ball.z,site.z+.3,site.z+def.depth/2-.25)};
+    if(!reachable(point))continue;
    }else if(['tree','ore','grazer'].includes(site.kind)){
-    const rim=Math.min(site.radius+HAND_RADIUS*1.5,span)/Math.max(.00001,span);
+    const rim=Math.min(site.radius+R.residentRadius+0.12,span)/Math.max(.00001,span);
     point={x:site.x+(ball.x-site.x)*rim,z:site.z+(ball.z-site.z)*rim};
+    if(distance(ball,site)>site.radius+HAND_REACH+0.45)continue;
    }else continue;
-   if(!reachable(point))continue;
    // Round 20/25: in journey, keep resource bubbles ultra-clean without parentheses.
    const jn=state.run?.mode==='journey';
    const tag=jn?'':'（+'+Math.max(1,Math.min(2,site.stock|0))+'）',food=jn?'':'（食物 +'+Math.max(1,Math.min(2,site.stock|0))+'）';
@@ -2145,8 +2154,12 @@ export function createColony(options={}) {
    const lines=[
     '你好呀！我是小均，大家画笔下的「平均值小球」～',
     '我身上藏着 10 位观众不同的心情与笔触，已找到 '+cnt+'/10 张碎片啦！',
-    '我怀里这只小鲨鱼超软的，摸摸我也能逗它开心哦～',
-    '地图角落和「📦 投放」里都藏着构成我的画作碎片，逛逛看吧！'
+    '我怀里这只小鲨鱼超软的，按空格摸摸我也能逗它开心哦～',
+    '你对我做表情（1–6）的时候，我也会跟着摆出不同表情回应你！',
+    '头顶的小橙花说，今天的风吹在果树和菜圃上软绵绵的呢～',
+    '地图角落和「📦 投放」里都藏着构成我的画作碎片，逛逛看吧！',
+    '如果果树或矿脊采空了，走近按 E 拆掉，再用「📦 投放」就能长出新的哦！',
+    '不管雪下多大，只要大家待在一起，心里就会像有团小火苗一样暖暖的。'
    ];
    const idx=(av.talkIdx||0)%lines.length;
    av.talkIdx=(av.talkIdx||0)+1;
@@ -2502,7 +2515,29 @@ export function createColony(options={}) {
     if(b.possessed>0)b.possessed=Math.max(b.possessed,R.possessIdle);
     const moodful=state.lifeElapsed>=(state.emoteMoodAfter||0);
     const target=emoteTarget();
+    let avgReplied=false;
+    if(state.averageNpc&&!state.practice&&distance(state.averageNpc,b)<EMOTE_REACH+1.8){
+     const av=state.averageNpc;
+     avgReplied=true;
+     av.lookAtUntil=state.lifeElapsed+3.6;
+     av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+2.6);
+     av.hopAt=state.lifeElapsed;
+     const rxMap={
+      happy:{em:'happy',txt:'嘻嘻！一起开心蹦蹦跳～ ♪'},
+      love:{em:'shy',txt:'哇…收到你的爱心啦！小鲨鱼也脸红了 ♥'},
+      surprised:{em:'surprised',txt:'咦？！怎么突然吓一跳呀？'},
+      cheer:{em:'happy',txt:'好耶！给你加满暖暖的元气！✨'},
+      sad:{em:'shy',txt:'别难过呀，给你抱抱我的小鲨鱼～'},
+      angry:{em:'surprised',txt:'呜哇…我把小鲨鱼抱紧一点，先别生气嘛～'},
+     };
+     const rx=rxMap[action.kind]||{em:'happy',txt:'嘿嘿，收到你的表情啦～'};
+     av.emote={kind:rx.em,until:state.lifeElapsed+4.2};
+     av.speech={text:rx.txt,until:state.lifeElapsed+6.0};
+     if(action.kind==='love')av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:3};
+     notice('小均：'+rx.txt,av,5,'average-npc','averageTalk');
+    }
     if(!target){
+     if(avgReplied)return {...good('小均看到了你的表情，开心地回应了你！'),avgSfx:'avgTalk'};
      const text='世界球'+EMOTE_ALONE[action.kind]+'，附近没有小球看到。';
      return good(text);
     }
@@ -2577,7 +2612,7 @@ export function createColony(options={}) {
      av.lookAtUntil=state.lifeElapsed+3.5;
      av.pauseUntil=Math.max(av.pauseUntil||0,state.lifeElapsed+2.8);
      av.hearts={id:(av.hearts?.id||0)+1,at:state.lifeElapsed,count:3};
-     const petLines=['嘿嘿，被摸摸了好开心～ ♥','哇！小鲨鱼也觉得痒痒的～','谢谢你陪我玩，蹦蹦跳跳！'];
+     const petLines=['嘿嘿，被摸摸了好开心～ ♥','哇！怀里的小鲨鱼也觉得痒痒的～','软绵绵的蹭蹭你～最喜欢和你一起散步啦！','耳朵都要摇起来啦～再多摸两下嘛！','今天的小岛风好温柔呀，谢谢你来看我～','蹦蹦跳跳！感觉浑身充满暖暖的力气～'];
      av.speech={text:petLines[Math.floor(random()*petLines.length)],until:state.lifeElapsed+6.0};
      welcomed.push('小均');
     }
@@ -3473,8 +3508,19 @@ export function createColony(options={}) {
       av.pauseUntil=tNow+1.8+random()*2.2;
       if(random()<0.62){
        av.hopAt=tNow;
-       const ems=['happy','love','surprised'];
-       av.emote={kind:ems[Math.floor(random()*ems.length)],until:tNow+2.8};
+       const ems=['happy','love','surprised','shy','curious'];
+       const pick=ems[Math.floor(random()*ems.length)];
+       av.emote={kind:pick,until:tNow+3.6};
+       if((!av.speech||av.speech.until<tNow)&&random()<0.48){
+        const idleSay={
+         happy:'♪ 蹦蹦跳跳逛小岛～',
+         love:'♥ 好喜欢暖暖的大家～',
+         surprised:'✨ 咦？那边好像亮晶晶的！',
+         shy:'🦈 小鲨鱼说你好呀～',
+         curious:'🌸 头上的小花开得真好～',
+        };
+        av.speech={text:idleSay[pick],until:tNow+4.0};
+       }
       }
       for(let tries=0;tries<16;tries++){
        const nx=clamp((random()*2-1)*10.2,BOUNDS.minX+1.4,BOUNDS.maxX-1.4);
@@ -4156,7 +4202,7 @@ export function tr(text){
    ['暂停','Pause'],['继续','Resume'],['投放','Drop'],['图鉴','Collection'],['足迹画','Trail Art'],['玩法与说明','Guide'],['第一人称','1st Person'],['第三人称','3rd Person'],['正脸','Front'],['背后','Behind'],['锁定','Lock'],['解锁','Unlock'],
    ['正在',''],['已经',''],['已经',''],['快去','Go '],['回到','returned to '],['来到','arrived at '],['离开','left '],['走了','walked '],['休息','resting'],
    ['很开心','feels happy'],['难过','feels sad'],['生病','sick'],['暖和','warm'],['冷','cold'],['饿','hungry'],['饱','full'],['中文','中文'],['小均','Average'],
- ['🧹 拆除空矿（按 E）','🧹 Clear Empty Ore (E)'],['🧹 拆除空树（按 E）','🧹 Clear Empty Tree (E)'],['🧹 拆除空圃（按 E）','🧹 Clear Empty Garden (E)'],['⛏ 已采空 · 走近按 E 拆除','⛏ Empty · Press E to clear'],['🪵 已采空 · 走近按 E 拆除','🪵 Empty · Press E to clear'],['🧺 已采空 · 走近按 E 拆除','🧺 Empty · Press E to clear'],
+ ['手里拿着东西 · 先回公仓放下','Hands full · Drop off at Commons'],['果树长果中','Regrowing fruit'],['石料再生中','Regrowing stone'],['苔兽歇息中','Critter resting'],['🧹 拆除空矿（按 E）','🧹 Clear Empty Ore (E)'],['🧹 拆除空树（按 E）','🧹 Clear Empty Tree (E)'],['🧹 拆除空圃（按 E）','🧹 Clear Empty Garden (E)'],['⛏ 已采空 · 走近按 E 拆除','⛏ Empty · Press E to clear'],['🪵 已采空 · 走近按 E 拆除','🪵 Empty · Press E to clear'],['🧺 已采空 · 走近按 E 拆除','🧺 Empty · Press E to clear'],
  ['圆物','Circle'],['圆形','Circle'],['长条','Bar'],['方块','Block'],['巨碑物块','Monolith'],['找小均聊一聊','Chat with Average'],
  ['岛上矿脊已采空！请点右上角「📦 投放」放「▬ 长条」开出新矿脊来采石料','All Ore Ridges depleted! Open 📦 Drop and place a ▬ Bar to spawn a new Ore Ridge.'],['聊聊由来（小均）','Ask Origin (Average)'],['拾取画作碎片','Collect Sketch Fragment'],
  ['投放落点旁飘落了一张「平均值小球」的画作碎片！走近去拾取吧。','A sketch fragment of Average Ball drifted down beside your drop! Walk over to collect it.'],
