@@ -1612,7 +1612,7 @@ export async function createDiorama(models){
     if(!v.nameTag){v.nameTag=new T.Sprite(wantMat);v.nameTag.center.set(.5,0);v.nameTag.renderOrder=3;v.root.add(v.nameTag);}
     if(v.nameTag.material!==wantMat){v.nameTag.material=wantMat;v.nameTag.scale.set(.24*wantMat.userData.aspect,.24,1);}
     else if(v.nameTag.scale.x===1){v.nameTag.scale.set(.24*wantMat.userData.aspect,.24,1);}
-    v.nameTag.position.set(0,RESIDENT_RADIUS*2.55,0);v.nameTag.visible=true;
+    v.nameTag.position.set(0,RESIDENT_RADIUS*2.55,0);v.nameTag.visible=!v.inside;
   }
   function statusBubble(v,p,state){
     // Round 17: a ball inside the 团团屋 is hidden by the roof — no bubble poking out of the roof in mid-air.
@@ -1702,7 +1702,7 @@ export async function createDiorama(models){
     v.blush.visible=v.blushLevel>.03;
     for(const m of v.blush.children)m.material.opacity=v.blushLevel;
     // Round 24: enforce full opacity + depthWrite on every solid mesh of the resident body.
-    if(!stage.group&&!familyStage?.on){v.root.visible=true;v.stageHidden=false;}if(v.skin)v.skin.visible=true;if(v.rim)v.rim.visible=true;if(v.body){v.body.visible=true;v.body.traverse(o=>{if(o.isMesh&&o.name!=='表情'&&o.material){if(o.material.transparent||o.material.opacity!==1||!o.material.depthWrite||o.material.colorWrite===false){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.depthTest=true;o.material.colorWrite=true;o.material.needsUpdate=true;}}});}
+    if(!stage.group&&!familyStage?.active){v.root.visible=true;v.stageHidden=false;}if(!Number.isFinite(v.height)||v.height<0.5)v.height=1;if(v.skin){v.skin.visible=true;v.skin.frustumCulled=false;if(v.skin.material){v.skin.material.side=T.FrontSide;}}if(v.rim){v.rim.visible=true;v.rim.frustumCulled=false;}if(v.body){v.body.visible=true;v.body.frustumCulled=false;v.body.traverse(o=>{if(o.isMesh&&o.name!=='表情'&&o.material){o.frustumCulled=false;if(o.material.transparent||o.material.opacity!==1||!o.material.depthWrite||o.material.colorWrite===false){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.depthTest=true;o.material.colorWrite=true;o.material.needsUpdate=true;}}});}
     if(state.cutscene){v.paleLevel=0;v.body.position.x=0;v.skin.material.color.copy(v.skinBase);return;}
     // Cold: pale, bluish skin and a quick small shiver.
     const pale=cold?Math.min(1,(chill-.3)/.4):0;
@@ -2627,9 +2627,9 @@ export async function createDiorama(models){
       const inn=new T.Mesh(new T.SphereGeometry(r*0.16,14,12),earInner);inn.scale.set(1,1,0.45);inn.position.z=r*0.08;eg.add(inn);
       body.add(eg);ears.push(eg);
     }
-    // Denim-blue ribbon bow pinned near left ear
-    const bowMat=new T.MeshLambertMaterial({color:0x6686b2});
-    const bow=new T.Group();bow.position.set(-r*0.48,r*0.77,r*0.32);bow.rotation.set(0.18,0.32,0.42);
+    // Sky-blue ribbon bow perched by right ear matching the 2D art
+    const bowMat=new T.MeshLambertMaterial({color:0x7fb4e8});
+    const bow=new T.Group();bow.position.set(r*0.46,r*0.78,r*0.38);bow.rotation.set(0.16,-0.28,-0.34);bow.scale.setScalar(1.22);
     for(const sx of [-1,1]){
       const wing=new T.Mesh(new T.ConeGeometry(r*0.12,r*0.22,10),bowMat);
       wing.rotation.z=sx*Math.PI/2;wing.position.x=sx*r*0.095;bow.add(wing);

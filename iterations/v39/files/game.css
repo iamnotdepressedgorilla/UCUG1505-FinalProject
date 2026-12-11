@@ -572,6 +572,11 @@ html,body{height:100%;margin:0;overflow:hidden;background:#eef1e6}#startup{font:
 /* Story (剧情) actions and bubbles are orange; normal ones stay green. */
 .colony-console .c-prompt-main.c-tone-story { background: #f39a3d; color: #2e1a07; border-color: #c76f17; }
 .colony-console .c-prompt-main.c-tone-story kbd { background: #fff3e2; color: #8a4a0c; }
+.colony-console .c-prompt-main.c-tone-avg { background: #2f7fa8f5; color: #f6fbff; border-color: #cdeeff; }
+.colony-console .c-prompt-main.c-tone-avg kbd { background: #e8f7ff; color: #1a5473; }
+.c-center-pop.c-info { max-width: min(540px, 88vw); padding: 24px 34px; background: rgba(24, 58, 76, .97); border-color: #9ed9f7; color: #f7fcff; }
+.c-center-pop.c-info strong { font-size: 1.28em; display: block; margin-bottom: 6px; color: #fff4c2; }
+.c-center-pop.c-info span { font-size: 1.04em; line-height: 1.5; color: #eef8ff; }
 .c-quest-how-body p { margin: .15em 0 0; line-height: 1.4; }
 /* Emote key hints: the key a story needs glows, with a short line above the dock. */
 .c-emotes small { font-weight: 800; font-size: .8em; }

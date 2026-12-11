@@ -1747,6 +1747,7 @@ export function createConsole({root, state, tech, command, openDisplay, setView,
     if (!option) { if (index === 0) showOrbReply('靠近想帮助的居民或要采集的物件。'); return; }
     const result = command({type: 'interact', kind: option.kind, targetId: option.targetId});
     if (result?.avgSfx) playSound(result.avgSfx);
+    if (result?.depletedPop) showCenterPop(result.depletedPop.title, result.depletedPop.sub, 'info');
     showOrbReply(result.message);
     promptKey = ''; update();
   }
@@ -2219,6 +2220,7 @@ export function createConsole({root, state, tech, command, openDisplay, setView,
     setText(refs['center-pop-title'], title);
     setText(refs['center-pop-sub'], sub || '');
     el.classList.toggle('c-danger', tone === 'danger');
+    el.classList.toggle('c-info', tone === 'info');
     el.hidden = false;
     requestAnimationFrame(() => el.classList.add('c-show'));
     clearTimeout(centerPopTimer);
