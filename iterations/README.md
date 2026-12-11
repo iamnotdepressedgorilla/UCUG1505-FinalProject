@@ -539,6 +539,28 @@
 
 **其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）。归档保持 v41 包原样，没有改代码；v41 没有合并 v21–v40 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
 
+## 第 42 轮（v42）：小均脸部放大、惊讶表情修复与展板重生成
+
+| 项目 | 内容 |
+| --- | --- |
+| 日期 | 2026-12-11（新加坡时间） |
+| 基础 | v42 play 包 18 个文件（13 个 `files/`、3 个入口 HTML、单文件 `living-world.html` 9,537,401 B、与 patch 完全相同的 `AI usage declaration.md`）+ patch 3 个文件（`AI usage declaration.md`、预览室 HTML、`diorama.js`）。v42 补丁仍只带 3 个文件，不携带 v40 起未改的 `colony.mjs`、`console.js`、`console.css`、`colony-audio.js`。与 v41 相比，20 个归档包路径里 6 个不同、14 个相同；`预览室` 的运行时副本与 `src/` 源副本内容相同，仅标题改 v42；`试玩.html` / `新手教程.html` 与 v41 逐字节相同。 |
+| 这一轮改了什么 | `diorama.js`：小均眼睛放大到 `rx=0.072U, ry=0.082U`（约 1.7×），纯白左上高光更亮并加第二颗小亮点；`:3` 猫嘴与粉舌放大约 1.6×，桃粉腮红与胡须加强；`faceGeo` 的 `thetaStart = Math.PI/2 - 0.68`（五官上移），鲨鱼下移到 `y = -0.41r`。`makeAvgFaceTexture('surprised')` 不再使用白色眼白 + 居中极小瞳孔，改为大颗实心深色眼睛 + 双星形高光 + 小粉 `o` 嘴。AI 声明称按 3D 模型重生成 2 张英文 `Living World` 展板（Sunlit Meadow / Warm Twilight）：小均严格为光滑粉彩圆球，世界球金带紧贴球面，顶部 1 金 + 1 绿叶。预览室标题升到 v42。 |
+| 对应代码提交 | 无（外部 AI 补丁包，未向 GitHub 推送）；本目录为 `iterations` 分支归档，补丁源码见 [`v42/src/`](v42/src/) |
+| 本文件夹里的文件 | [试玩.html](v42/试玩.html)、[新手教程.html](v42/新手教程.html)、[预览.html](v42/预览.html)、[预览室-故事动画与结局.html](v42/预览室-故事动画与结局.html)、[living-world.html](v42/living-world.html)，两个入口共用的 [`files/`](v42/files/)，以及补丁源码 [`src/`](v42/src/)（含 `AI usage declaration.md`、`prototype_c/play/` 预览室源文件与 `prototype_c/world/diorama.js`） |
+
+**说明：** 归档的是 v42 play + patch：play 18 个条目 + patch 3 个条目，其中 `AI usage declaration.md` 在 play 与 patch 中完全重复（SHA-256 相同），预览室 HTML 分别存为运行时与 `src/` 源码两份；按归档路径共 **20 个唯一归档条目**共 **12,588,842 B**，与解压后的源包逐字节一致（SHA-256）；两个 zip 解压前均 `unzip -t` 无错误。加预览页（442,856 B）共 **21 个文件（13,031,698 B）**。**没有规则提案、没有 README、没有新增测试文件**；`AI usage declaration.md` 只补写 Round 42 一节。
+
+**测试：** 把 patch 覆盖到 v41 完整源码后，全量 200 个测试 **200/200 通过、0 失败**（47.83 秒），与 v41 的 200/200（48.75 秒）一致。补丁声明的 `colony.test.mjs + round16–29` 127/127 与本次全量结果一致。
+
+**浏览器验证：** 试玩 / 新手教程 / 预览室 / 作者单文件 `living-world.html` 均 **0 页面错误、0 控制台错误**；预览室标题「动画与结局预览室 v42 · 小球世界 · 试玩」，页内 `Director Preview (v42)`。小均带小花和果子时 **6 个按钮全部显示**；点击「送小花」回复「把小花送给了小均！」、小花 1 → 0；`withdraw` 拿食物后 `cargo={kind:'food',amount:2}`；`mend` 后 `damaged=0`、回复「修好了团团屋。」。从运行中的 3D 场景提取 `小均表情` 的 CanvasTexture，idle 与 surprised 均为 **835 × 500**，surprised 已是深色大眼 + 小粉 `o` 嘴。`putDown` 本轮未单独复测（v42 未改相关代码）。
+
+**构建与相对 v41 的变化：** 把 v42 补丁覆盖到 v41 最终源码后 `node prototype_c/world/build.mjs` 构建成功，产出 `living-world.html` 9,537,401 B（v41 9,536,781 B，+620；SHA-256 `c8fbd900254dfd826ad18fb02cb01fceefe49347e27b79709aecccf98f218d23`），与作者随 play 包提供的单文件构建**逐字节相同**；play 拆分构建 `prototype_c/play/files/` 2,747,989 B（13 个文件，含 `THREE-LICENSE.txt` 1,081 B；build.mjs 报告的 files/ 为 2,746,908 B）。补丁包 364,106 → 366,244 B（+2,138）：`diorama.js` +464、AI 声明 +1,674、预览室 HTML 5,908 B（标题改 v42）。play 包条目（不含 `living-world.html` 与重复的 AI 声明）2,684,901 → 2,685,197 B（+296，全部来自 `world3d.js`）；`files/` 里其余 12 个文件与 v41 逐字节相同。
+
+**缺失项：** AI 声明称重新生成 2 张英文 `Living World` 展板（Sunlit Meadow / Warm Twilight），但两个 zip 内都没有展板图片文件，只有声明中的文字描述，无法在包内核验画面。
+
+**其余验证：** 无头 Chromium（SwiftShader 软件渲染）下 3D 画面约 1 帧 / 秒，截图与时间点按画面推进估算，不代表正常帧率；英文模式仍有与 v28–v38 相同的占位错译（本轮未逐项复测）。归档保持 v42 包原样，没有改代码；v42 没有合并 v21–v41 的归档代码，也没有改 `design_diary/`、`prototype_a/`、`prototype_b/`，没有向上游推送。
+
 ## 尚未归入某一轮的提案
 
 第 9 轮的试玩文件夹当时还没有，所以第五份玩法提案先放在 [`proposals/`](proposals/)。
